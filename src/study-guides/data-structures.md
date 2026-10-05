@@ -143,7 +143,6 @@ flowchart LR
 
 ### Deleting
 
-
 ## Doubly Linked List
 
 <pre class="mermaid">
@@ -165,7 +164,7 @@ flowchart LR
 </pre>
 
 Also known as a Ring Buffer, a Circular Buffer is a fixed size structure that
-reuses memory by incrementing its read and write indexes and wrapping around 
+reuses memory by incrementing its read and write indexes and wrapping around
 when reaching the size of the buffer.
 
 It uses the following values to track and constrain its operations:
@@ -175,7 +174,7 @@ It uses the following values to track and constrain its operations:
 - `capacity` can be used to check if the buffer is full
 - `size` (optional) is incremented when a value is written, and decremented when read
 
-### Inserting 
+### Inserting
 
 ```c
 bool circular_buf_enqueue(circ_buf_t *circ, uint8_t value) {
@@ -190,6 +189,7 @@ bool circular_buf_enqueue(circ_buf_t *circ, uint8_t value) {
 ```
 
 ### Deleting
+
 ```c
 bool circular_buf_dequeue(circ_buf_t *circ, uint8_t *value) {
   if (!circ || !circ->data || circ->size == 0)
@@ -212,10 +212,11 @@ Instead of using `size`, `tail` and `head` can be compared
 A Circular Deque is a double-ended queue backed by a ring buffer. Similar to the
 Circular Buffer but with `push_front/pop_front` and `push_back/pop_back`.
 
-Using the same fields as [Circular Buffer](#circular-buffer), the `push` functions 
+Using the same fields as [Circular Buffer](#circular-buffer), the `push` functions
 will now move either index value:
 
 ### Inserting
+
 ```c
 bool cb_push_front(circ_buf_t* cb, uint8_t value) {
   if (cb->size == cb->capacity) {
@@ -240,7 +241,7 @@ bool cb_push_back(circ_buf_t* cb, uint8_t value) {
   cb->size++;
   return true;
 }
-``` 
+```
 
 ### Deleting
 
@@ -259,7 +260,9 @@ bool cb_pop_back(circ_buf_t *cb, uint8_t *value) {
     return true;
 }
 ```
+
 ```
+
 ```
 
 ## Binary Tree
@@ -774,5 +777,42 @@ graph LR
     B -- 1 --> D
     C -- 7 --> D
 </pre>
+
+## Least-Recently Used (LRU) Cache
+
+LRU caches are used to store a limited number of items, evicting the least recently used item when the cache is full.
+
+“If you haven’t used something for a while, you probably won’t need it soon.”
+
+<pre class="mermaid">
+flowchart LR
+subgraph Most Recently Used
+  Page D
+end
+subgraph Last Least Recently Used
+  Page A
+end
+Page A --> Page B
+Page B --> Page C
+Page C --> Page D
+</pre>
+
+<pre class="mermaid">
+flowchart LR
+subgraph Most Recently Used
+  Page X
+end
+subgraph Last Least Recently Used
+  Page B
+end
+Page B --> Page C
+Page C --> Page D
+Page D --> Page X
+</pre>
+
+The most recently used value can be correllated with a value's position in a doubly-linked list. 
+When inserting a new value, or accessing an existing one, it can be moved to the head of the linked list. 
+When at capacity, the value at its tail can be removed. Using a hash table, we can store the values 
+and their corresponding indices and access them in constant time. 
 
 <BryanMelanson />
