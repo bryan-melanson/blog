@@ -770,15 +770,11 @@ A good hash value would distribute values evenly across the map.
 
 ## Graph
 
-<pre class="mermaid">
-graph LR
-    A -- 5 --> B
-    A -- 2 --> C
-    B -- 1 --> D
-    C -- 7 --> D
-</pre>
+TODO
 
-## Least-Recently Used (LRU) Cache
+## Cache
+
+### Least-Recently Used (LRU) Cache
 
 LRU caches are used to store a limited number of items, evicting the least recently used item when the cache is full.
 
@@ -810,9 +806,9 @@ Page C --> Page D
 Page D --> Page X
 </pre>
 
-The most recently used value can be correllated with a value's position in a doubly-linked list. 
-When inserting a new value, or accessing an existing one, it can be moved to the head of the linked list. 
-When at capacity, the value at its tail can be removed. Using a hash table, we can store the values 
-and their corresponding indices and access them in constant time. 
+The most recently used value can be correllated with a value's position in a doubly-linked list.
+When inserting a new value, or accessing an existing one, it can be moved to the head of the linked list.
+When at capacity, the value at its tail can be removed. Using a hash table, we can store the values
+and their corresponding indices and access them in constant time.
 
 <BryanMelanson />
