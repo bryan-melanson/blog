@@ -1,3 +1,4 @@
+import recipeSchematic from "./recipe-schematic/markdown-it.cjs";
 import { defineConfig } from "vitepress";
 import mathjax3 from "markdown-it-mathjax3";
 import { withMermaid } from "vitepress-plugin-mermaid";
@@ -156,9 +157,27 @@ const words = {
 			text: "Posts",
 			collapsible: true,
 			items: [
+				{ text: "Choc Tops", link: "/blog/choc-tops" },
 				{ text: "AI Movie Pitch - \"Steamboat Willy Smith\"", link: "/blog/ai-movie-concepts" },
 				{ text: "A Yearly Reminder", link: "/blog/a-yearly-reminder" },
 				{ text: "Missed Connections: Montréal", link: "/blog/missed-connections-montreal" },
+			],
+		},
+	],
+};
+
+const recipes = {
+	text: "Recipes",
+	items: [
+		{
+			text: "Recipe Schematic",
+			items: [{ text: "Generator", link: "/recipe-schematic/" }],
+		},
+		{
+			text: "Recipes",
+			items: [
+				{ text: "Choc Tops", link: "/blog/choc-tops" },
+				{ text: "Coffee Brownies", link: "/recipe-examples#coffee-brownies" },
 			],
 		},
 	],
@@ -177,6 +196,7 @@ export default withMermaid(
 			toc: { level: [1, 2, 3] },
 			config: (md) => {
 				md.use(mathjax3);
+				md.use(recipeSchematic);
 				md.use(markdownItAttrs);
 				md.use(markdownItContainer, "div");
 			},
@@ -200,6 +220,7 @@ export default withMermaid(
 				{ text: "Home", link: "/" },
 				{ text: "Articles", link: "/articles" },
 				{ text: "Words", link: "/words" },
+				recipes,
 				guides,
 				sound,
 				comic,

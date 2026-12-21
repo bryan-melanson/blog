@@ -11,5 +11,8 @@ hero:
     - theme: brand
       text: Yo! 
       link: resume
+    - theme: alt
+      text: Recipe Schematic
+      link: /recipe-examples
 ---
 
