@@ -157,7 +157,6 @@ const words = {
 			text: "Posts",
 			collapsible: true,
 			items: [
-				{ text: "Choc Tops", link: "/blog/choc-tops" },
 				{ text: "AI Movie Pitch - \"Steamboat Willy Smith\"", link: "/blog/ai-movie-concepts" },
 				{ text: "A Yearly Reminder", link: "/blog/a-yearly-reminder" },
 				{ text: "Missed Connections: Montréal", link: "/blog/missed-connections-montreal" },
@@ -176,7 +175,7 @@ const recipes = {
 		{
 			text: "Recipes",
 			items: [
-				{ text: "Choc Tops", link: "/blog/choc-tops" },
+				{ text: "Choc Tops", link: "/recipes/choc-tops" },
 			],
 		},
 	],
@@ -237,6 +236,7 @@ export default withMermaid(
 				"/resume/": all,
 				"/comic/": comic,
 				"/blog/": words,
+				"/recipes/": recipes,
 				"/articles/": articles,
 			},
 

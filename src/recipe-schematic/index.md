@@ -13,4 +13,4 @@ Edit the recipe to update the diagram. Read it from left to right, combining ing
 
 <RecipeEditor />
 
-[Read the Choc Tops recipe](/blog/choc-tops)
+[Read the Choc Tops recipe](/recipes/choc-tops)
