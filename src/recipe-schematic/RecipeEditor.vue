@@ -2,11 +2,9 @@
 import { ref, computed } from 'vue'
 import { parse, svg } from './renderer.mjs'
 import choc from './ChocTops.recipe?raw'
-import brownies from './brownies.recipe?raw'
 
 const examples = {
   'Choc Tops': choc,
-  'Coffee Brownies': brownies,
   'Lemon Dressing': `recipe "Lemon Dressing"
 
 2 tbsp lemon juice -> whisk
