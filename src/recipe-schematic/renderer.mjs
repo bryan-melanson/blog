@@ -107,112 +107,235 @@ function listSvg(g){
 }
 // Each preparation occupies a contiguous range of ingredient rows.
 // Inputs first used at different depths leave open space before their join.
-function svg(g){
- const used=new Set(),nodes=new Map(),rows=[],cells=[],widths=[488]
- const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- function measure(s){
-   return Math.round(1.06*[...s].reduce((v,c)=>v+(/['il.,:;! ]/.test(c)?7:/[ftjr()\/]/.test(c)?10:/[mwMW]/.test(c)?22:/[A-Z]/.test(c)?18:15),0))
- }
- function wrap(s,max){
-   const lines=[]
-   let line=''
-   for(const word of s.split(/\s+/)){
-     if(line && measure(line+' '+word)>max){lines.push(line);line=''}
-     line+=(line?' ':'')+word
-   }
-   return [...lines,line]
- }
- function distribute(a,b,h){
-   const missing=h-rows.slice(a,b).reduce((s,r)=>s+r.h,0)
-   if(missing>0)for(let i=a;i<b;i++)rows[i].h+=missing/(b-a)
- }
- const splits=[],references=new Map()
- for(const step of g.steps){
-   for(const key of step.inputs){
-     // Shared outputs cannot be represented by a single merged cell.
-     if(used.has(key))return listSvg(g)
-     used.add(key)
-   }
-   if(step.outputs.length===1)nodes.set(step.out,step)
-   else {
-     const id=splits.length+1
-     splits.push(step)
-     for(const name of step.outputs)references.set(name,'['+id+'] '+name.replaceAll('_',' '))
-   }
- }
- function visit(key){
-   const step=typeof key==="object"?key:nodes.get(key)
-   if(!step){
-     const lines=wrap(g.ingredients.get(key)??references.get(key),470)
-     rows.push({lines,h:12+35*lines.length})
-     return 0
-   }
-   const a=rows.length
-   const depth=1+Math.max(...step.inputs.map(visit))
-   const b=rows.length
-   const lines=step.action.split('_')
-   for(const arg of step.params.split(',').map(s=>s.trim()).filter(Boolean)){
-     const t=arg.match(/^(\d+)([FC])$/)
-     const range=arg.match(/^(\d+)\.\.(\d+)([a-z]+)$/i)
-     if(t){
-       const temp=t[1]+'°'+t[2]
-       lines.push(lines.at(-1).endsWith('°F')&&t[2]==='C'?'('+temp+')':temp)
-     }else if(range)lines.push(range[1]+' to '+range[2],range[3])
-     else lines.push(...wrap(arg,155))
-   }
-   widths[depth]=Math.max(widths[depth]||71,...lines.map(l=>Math.min(230,measure(l)+28)))
-   distribute(a,b,lines.length*35+12)
-   cells.push({a,b,depth,lines,split:step.outputs.length>1})
-   if(step.outputs.length>1){
-     const labels=step.outputs.map(name=>references.get(name))
-     const lines=labels.flatMap(label=>wrap(label,390))
-     distribute(a,b,lines.length*35+12)
-     cells.at(-1).labels=lines
-   }
-   return depth
- }
- for(const split of splits)visit(split)
- const roots=[...nodes.keys()].filter(k=>!used.has(k))
- for(const key of roots)visit(key)
- for(const key of g.ingredients.keys())if(!used.has(key))visit(key)
- const offsets=(sizes,start)=>sizes.reduce((arr,w)=>[...arr,arr.at(-1)+w],[start])
- if(splits.length){
-   const required=Math.max(...cells.filter(c=>c.split).map(c=>c.depth))
-   while(widths.length<=required+1)widths.push(0)
-   const free=widths.slice(required+1).reduce((a,b)=>a+b,0)
-   widths[widths.length-1]+=Math.max(0,420-free)
- }
- const x=offsets(widths,26),right=x.at(-1),w=right+26
- const headers=g.meta.map(s=>wrap(s.replace(/^oven /,'Preheat oven to ').replace(/(\d)([FC])$/,'$1°$2').replace(/^pan (.*)$/,'$1 pan'),right-50))
- if (g.notes.length) {
+function svg(g) {
+  const used = new Set(),
+    nodes = new Map(),
+    rows = [],
+    cells = [],
+    widths = [488]
+  const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  function measure(s) {
+    return Math.round(
+      1.06 *
+        [...s].reduce(
+          (v, c) =>
+            v +
+            (/['il.,:;! ]/.test(c)
+              ? 7
+              : /[ftjr()\/]/.test(c)
+              ? 10
+              : /[mwMW]/.test(c)
+              ? 22
+              : /[A-Z]/.test(c)
+              ? 18
+              : 15),
+          0
+        )
+    )
+  }
+  function wrap(s, max) {
+    const lines = []
+    let line = ''
+    for (const word of s.split(/\s+/)) {
+      if (line && measure(line + ' ' + word) > max) {
+        lines.push(line)
+        line = ''
+      }
+      line += (line ? ' ' : '') + word
+    }
+    return [...lines, line]
+  }
+  function distribute(a, b, h) {
+    const missing = h - rows.slice(a, b).reduce((s, r) => s + r.h, 0)
+    if (missing > 0) for (let i = a; i < b; i++) rows[i].h += missing / (b - a)
+  }
+  const splits = [],
+    references = new Map()
+  for (const step of g.steps) {
+    for (const key of step.inputs) {
+      // Shared outputs cannot be represented by a single merged cell.
+      if (used.has(key)) return listSvg(g)
+      used.add(key)
+    }
+    if (step.outputs.length === 1) nodes.set(step.out, step)
+    else {
+      const id = splits.length + 1
+      splits.push(step)
+      for (const name of step.outputs)
+        references.set(name, '[' + id + '] ' + name.replaceAll('_', ' '))
+    }
+  }
+  function visit(key) {
+    const step = typeof key === 'object' ? key : nodes.get(key)
+    if (!step) {
+      const lines = wrap(g.ingredients.get(key) ?? references.get(key), 470)
+      rows.push({ lines, h: 12 + 35 * lines.length })
+      return 0
+    }
+    const a = rows.length
+    const depth = 1 + Math.max(...step.inputs.map(visit))
+    const b = rows.length
+    const lines = step.action.split('_')
+    for (const arg of step.params
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)) {
+      const t = arg.match(/^(\d+)([FC])$/)
+      const range = arg.match(/^(\d+)\.\.(\d+)([a-z]+)$/i)
+      if (t) {
+        const temp = t[1] + '°' + t[2]
+        lines.push(lines.at(-1).endsWith('°F') && t[2] === 'C' ? '(' + temp + ')' : temp)
+      } else if (range) lines.push(range[1] + ' to ' + range[2], range[3])
+      else lines.push(...wrap(arg, 155))
+    }
+    widths[depth] = Math.max(
+      widths[depth] || 71,
+      ...lines.map((l) => Math.min(230, measure(l) + 28))
+    )
+    distribute(a, b, lines.length * 35 + 12)
+    cells.push({ a, b, depth, lines, split: step.outputs.length > 1 })
+    if (step.outputs.length > 1) {
+      const labels = step.outputs.map((name) => references.get(name))
+      const lines = labels.flatMap((label) => wrap(label, 390))
+      distribute(a, b, lines.length * 35 + 12)
+      cells.at(-1).labels = lines
+    }
+    return depth
+  }
+  for (const split of splits) visit(split)
+  const roots = [...nodes.keys()].filter((k) => !used.has(k))
+  // Only peel off the final chain that acts on the entire mixture.
+  const finishing = []
+  if (roots.length === 1 && [...g.ingredients.keys(), ...references.keys()].every(k => used.has(k))) {
+    let step = nodes.get(roots[0])
+    while (step.inputs.length === 1 && nodes.has(step.inputs[0])) {
+      finishing.push(step)
+      step = nodes.get(step.inputs[0])
+    }
+    finishing.reverse()
+    roots[0] = step.out
+  }
+  for (const key of roots) visit(key)
+  for (const key of g.ingredients.keys()) if (!used.has(key)) visit(key)
+  const offsets = (sizes, start) => sizes.reduce((arr, w) => [...arr, arr.at(-1) + w], [start])
+  if (splits.length) {
+    const required = Math.max(...cells.filter((c) => c.split).map((c) => c.depth))
+    while (widths.length <= required + 1) widths.push(0)
+    const free = widths.slice(required + 1).reduce((a, b) => a + b, 0)
+    widths[widths.length - 1] += Math.max(0, 420 - free)
+  }
+  const x = offsets(widths, 26),
+    right = x.at(-1),
+    w = right + 26
+  const headers = g.meta.map((s) =>
+    wrap(
+      s
+        .replace(/^oven /, 'Preheat oven to ')
+        .replace(/(\d)([FC])$/, '$1°$2')
+        .replace(/^pan (.*)$/, '$1 pan'),
+      right - 50
+    )
+  )
+  if (g.notes.length) {
     headers.unshift(['Notes'], ...g.notes.map(note => wrap(note, right - 50)))
   }
-  const top=offsets(headers.map(l=>12+35*l.length),26)
- const y=offsets(rows.map(r=>r.h),top.at(-1)),bottom=y.at(-1),h=bottom+26
- let labels='',path=''
- function boxText(lines,l,r,t,b,left=false){
-   lines.forEach((s,i)=>{
-     const v=(t+b)/2+(i-(lines.length-1)/2)*35+10
-     labels+='<text x="'+(left?l+12:(l+r)/2)+'" y="'+v+'" text-anchor="'+(left?'start':'middle')+'" textLength="'+Math.min(measure(s),r-l-20)+'" lengthAdjust="spacingAndGlyphs">'+esc(s)+'</text>'
-   })
- }
- headers.forEach((lines,i)=>{
-   boxText(lines,26,right,top[i],top[i+1])
-   path+='M26 '+top[i+1]+'H'+right
- })
- rows.forEach((row,i)=>{
-   boxText(row.lines,26,x[1],y[i],y[i+1],true)
-   path+='M26 '+y[i+1]+'H'+x[1]
- })
- path+='M'+x[1]+' '+y[0]+'V'+bottom
- for(const {a,b,depth:d,lines,labels} of cells){
-   if(labels){
-     boxText(labels,x[d+1],right,y[a],y[b],true)
-     path+='M26 '+y[b]+'H'+right
-   }
-   boxText(lines,x[d],x[d+1],y[a],y[b])
-   path+='M'+x[1]+' '+y[a]+'H'+x[d+1]+'V'+y[b]+'H'+x[1]+'M'+x[d]+' '+y[a]+'V'+y[b]
- }
- return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><title>'+esc(g.title)+'</title><rect width="100%" height="100%" fill="white"/><rect x="21" y="21" width="'+(right-16)+'" height="'+(bottom-16)+'" fill="none" stroke="#fffde0" stroke-width="10"/><path d="'+path+'" stroke="#376848" fill="none" stroke-width="2.6"/><rect x="26" y="26" width="'+(right-26)+'" height="'+(bottom-26)+'" stroke="#32693c" fill="none" stroke-width="4"/><g font-family="Trebuchet MS,Arial,sans-serif" font-size="30" fill="#161616">'+labels+'</g></svg>'
+  const top = offsets(
+    headers.map((l) => 12 + 35 * l.length),
+    26
+  )
+  const y = offsets(
+      rows.map((r) => r.h),
+      top.at(-1)
+    ),
+    finishRows = finishing.map(step => {
+      const action = step.action.replaceAll('_', ' ')
+      const params = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
+        .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
+      return wrap(params ? action + ' (' + params + ')' : action, right - 50)
+    }),
+    edges = offsets(finishRows.map(lines => 12 + 35 * lines.length), y.at(-1)),
+    bottom = edges.at(-1),
+    h = bottom + 26
+  let labels = '',
+    path = ''
+  function boxText(lines, l, r, t, b, left = false) {
+    lines.forEach((s, i) => {
+      const v = (t + b) / 2 + (i - (lines.length - 1) / 2) * 35 + 10
+      labels +=
+        '<text x="' +
+        (left ? l + 12 : (l + r) / 2) +
+        '" y="' +
+        v +
+        '" text-anchor="' +
+        (left ? 'start' : 'middle') +
+        '" textLength="' +
+        Math.min(measure(s), r - l - 20) +
+        '" lengthAdjust="spacingAndGlyphs">' +
+        esc(s) +
+        '</text>'
+    })
+  }
+  headers.forEach((lines, i) => {
+    boxText(lines, 26, right, top[i], top[i + 1])
+    path += 'M26 ' + top[i + 1] + 'H' + right
+  })
+  rows.forEach((row, i) => {
+    boxText(row.lines, 26, x[1], y[i], y[i + 1], true)
+    path += 'M26 ' + y[i + 1] + 'H' + x[1]
+  })
+  path += 'M' + x[1] + ' ' + y[0] + 'V' + y.at(-1)
+  finishRows.forEach((lines, i) => {
+    path += 'M26 ' + edges[i] + 'H' + right
+    boxText(lines, 26, right, edges[i], edges[i + 1])
+  })
+  for (const { a, b, depth: d, lines, labels } of cells) {
+    if (labels) {
+      boxText(labels, x[d + 1], right, y[a], y[b], true)
+      path += 'M26 ' + y[b] + 'H' + right
+    }
+    boxText(lines, x[d], x[d + 1], y[a], y[b])
+    path +=
+      'M' +
+      x[1] +
+      ' ' +
+      y[a] +
+      'H' +
+      x[d + 1] +
+      'V' +
+      y[b] +
+      'H' +
+      x[1] +
+      'M' +
+      x[d] +
+      ' ' +
+      y[a] +
+      'V' +
+      y[b]
+  }
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+    w +
+    '" height="' +
+    h +
+    '" viewBox="0 0 ' +
+    w +
+    ' ' +
+    h +
+    '"><title>' +
+    esc(g.title) +
+    '</title><rect width="100%" height="100%" fill="white"/><rect x="21" y="21" width="' +
+    (right - 16) +
+    '" height="' +
+    (bottom - 16) +
+    '" fill="none" stroke="#fffde0" stroke-width="10"/><path d="' +
+    path +
+    '" stroke="#376848" fill="none" stroke-width="2.6"/><rect x="26" y="26" width="' +
+    (right - 26) +
+    '" height="' +
+    (bottom - 26) +
+    '" stroke="#32693c" fill="none" stroke-width="4"/><g font-family="Trebuchet MS,Arial,sans-serif" font-size="30" fill="#161616">' +
+    labels +
+    '</g></svg>'
+  )
 }
 export { parse, svg }
