@@ -30,8 +30,7 @@ ingredients {
 steps {
   water + sugar -> stir
   + yeast -> sprinkle_on_top
-  -> rest(10 minutes, until foaming)
-  -> yeast_mix
+  -> rest(10 minutes, until foaming) -> yeast_mix
 
   butter + molasses + milk + eggs -> mix -> molasses_mix
 
@@ -40,8 +39,7 @@ steps {
   + molasses_mix -> mix_slowly
   + flour_rest -> incorporate_gradually
   -> knead_until_soft
-  + raisins -> knead_until_evenly_distributed
-  -> dough
+  + raisins -> knead_until_evenly_distributed -> dough
 
   -> cover_with_damp_towel_and_rise(warm place, 2..3 hours, until doubled)
   -> punch_down_and_divide_into_4_equal_loaves

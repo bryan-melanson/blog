@@ -247,13 +247,29 @@ function svg(g) {
       rows.map((r) => r.h),
       top.at(-1)
     ),
+    numberEnd = 96,
+    divider = Math.round(numberEnd + (right - numberEnd) * 0.57),
     finishRows = finishing.map(step => {
       const action = step.action.replaceAll('_', ' ')
-      const params = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
+      const parts = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
         .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
-      return wrap(params ? action + ' (' + params + ')' : action, right - 50)
+        .split(',').map(s => s.trim()).filter(Boolean)
+      const timed = s => /\d\s*(?:°[FC]|hours?|hrs?|minutes?|mins?|seconds?|secs?|h|s)\b/i.test(s)
+      const detailWidth = right - divider - 28
+      const times = parts.filter(timed)
+      const conditions = parts.filter(s => !timed(s)).join(', ')
+      const bold = []
+      for (const value of times) {
+        const joined = bold.at(-1) + ' · ' + value
+        if (bold.length && measure(joined) <= detailWidth) bold[bold.length - 1] = joined
+        else bold.push(...wrap(value, detailWidth))
+      }
+      const detail = conditions ? wrap(conditions, detailWidth) : []
+      const end = parts.length ? divider : right
+      const lines = wrap(action[0].toUpperCase() + action.slice(1), end - numberEnd - 28)
+      return { lines, end, bold, detail, height: 24 + 35 * Math.max(lines.length, bold.length + detail.length) }
     }),
-    edges = offsets(finishRows.map(lines => 12 + 35 * lines.length), y.at(-1)),
+    edges = offsets(finishRows.map(row => row.height), y.at(-1)),
     bottom = edges.at(-1),
     h = bottom + 26
   let labels = '',
@@ -284,9 +300,20 @@ function svg(g) {
     path += 'M26 ' + y[i + 1] + 'H' + x[1]
   })
   path += 'M' + x[1] + ' ' + y[0] + 'V' + y.at(-1)
-  finishRows.forEach((lines, i) => {
-    path += 'M26 ' + edges[i] + 'H' + right
-    boxText(lines, 26, right, edges[i], edges[i + 1])
+  finishRows.forEach(({ lines, end, bold, detail }, i) => {
+    const t = edges[i], b = edges[i + 1]
+    path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
+    labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
+    labels += '<g fill="#376848" font-weight="bold">'
+    boxText([String(i + 1)], 26, numberEnd, t, b)
+    labels += '</g>'
+    boxText(lines, numberEnd, end, t, b, true)
+    if (end === right) return
+    path += `M${divider} ${t}V${b}`
+    labels += '<g font-weight="bold">'
+    boxText(bold, divider, right, t, b - 35 * detail.length, true)
+    labels += '</g>'
+    boxText(detail, divider, right, t + 35 * bold.length, b, true)
   })
   for (const { a, b, depth: d, lines, labels } of cells) {
     if (labels) {
