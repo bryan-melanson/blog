@@ -4,8 +4,6 @@ Updated: 2026-12-21
 
 # Molasses Raisin Bread
 
-## Recipe schematic
-
 ```recipe
 recipe "Molasses Raisin Bread"
 note "Prep: 30 min | Rise: 2–3 hr | Proof: 1–2 hr | Bake: 40–50 min"

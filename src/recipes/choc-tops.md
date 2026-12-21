@@ -4,8 +4,6 @@ Updated: 2026-12-21
 
 # Choc Tops
 
-## Recipe schematic
-
 ```recipe
 recipe "Choc Tops"
 prep "Preheat oven to 350°F"
