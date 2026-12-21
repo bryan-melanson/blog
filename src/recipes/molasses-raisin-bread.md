@@ -48,5 +48,5 @@ steps {
 }
 ```
 
-[Open Molasses Raisin Bread in the Recipe Schematic generator](/recipe-schematic/).
+[Open in Recipe Editor](/recipe-schematic/?recipe=molasses-raisin-bread)
 

@@ -1,10 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { parse, svg } from './renderer.mjs'
 import choc from './ChocTops.recipe?raw'
+import molasses from './MolassesRaisinBread.recipe?raw'
 
 const examples = {
   'Choc Tops': choc,
+  'Molasses Raisin Bread': molasses,
   'Lemon Dressing': `recipe "Lemon Dressing"
 
 2 tbsp lemon juice -> whisk
@@ -14,6 +16,11 @@ const examples = {
 }
 const selected = ref('Choc Tops')
 const source = ref(choc)
+onMounted(() => {
+  const slug = new URLSearchParams(window.location.search).get('recipe')
+  const name = Object.keys(examples).find(key => key.toLowerCase().replaceAll(' ', '-') === slug)
+  if (name) replace(name, examples[name])
+})
 const file = ref(null)
 const preview = computed(() => {
   try {

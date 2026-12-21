@@ -39,4 +39,4 @@ steps {
 ```
 
 
-[Open Choc Tops in the Recipe Schematic generator](/recipe-schematic/).
+[Open Choc Tops in the Recipe Schematic generator](/recipe-schematic/?recipe=choc-tops).
