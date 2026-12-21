@@ -2,7 +2,7 @@
 
 Write a recipe in a fenced code block marked `recipe` to draw its steps. Read each diagram from left to right. Where rows meet, combine the ingredients.
 
-[Open the interactive editor](/recipe-schematic/) to edit either example and export an SVG.
+[Open the interactive editor](/recipe-schematic/) to edit the example and export an SVG.
 
 ## Choc Tops
 
