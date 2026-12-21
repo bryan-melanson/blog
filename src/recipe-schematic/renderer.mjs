@@ -79,7 +79,7 @@ function listSvg(g){
     return v
   }
   y=lines(32,54,g.title,24,34,ink,'Georgia,serif')
-  y=lines(34,y-5,[...(g.notes.length ? ['Notes: ' + g.notes.join(' · ')] : []), ...g.meta].join('   /   ').toUpperCase(),56,13,accent)+30
+  y=lines(34,y-5,[...(g.notes.length ? [g.notes.join(' · ')] : []), ...g.meta].join('   /   ').toUpperCase(),56,13,accent)+30
   const refs=new Map()
   for(const [idx,step] of g.steps.entries()){
     const start=y
@@ -237,7 +237,7 @@ function svg(g) {
     )
   )
   if (g.notes.length) {
-    headers.unshift(['Notes'], ...g.notes.map(note => wrap(note, right - 50)))
+    headers.unshift(...g.notes.map(note => wrap(note, right - 50)))
   }
   const top = offsets(
     headers.map((l) => 12 + 35 * l.length),
