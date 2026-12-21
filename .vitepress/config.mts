@@ -176,6 +176,7 @@ const recipes = {
 			text: "Recipes",
 			items: [
 				{ text: "Choc Tops", link: "/recipes/choc-tops" },
+				{ text: "Molasses Raisin Bread", link: "/recipes/molasses-raisin-bread" },
 			],
 		},
 	],
