@@ -1,5 +1,5 @@
 function parse(source) {
-  const g={title:'Untitled recipe',meta:[],ingredients:new Map(),steps:[]}
+  const g={title:'Untitled recipe',meta:[],notes:[],ingredients:new Map(),steps:[]}
   const known=new Set()
   let block='',last='',n=0
   function fail(message){throw Error('Line '+n+' · '+message)}
@@ -30,6 +30,10 @@ function parse(source) {
       continue
     }
     if(!block && /^recipe\s+".+"$/.test(s)){g.title=s.split('"')[1];continue}
+    if (!block && /^note ".+"$/.test(s)) {
+      g.notes.push(s.slice(6, -1))
+      continue
+    }
     if(!block && /^prep ".+"$/.test(s)){g.meta.push(s.slice(6,-1));continue}
     if(!block && /^(oven|pan)\s+/.test(s)){g.meta.push(s.replaceAll('"',''));continue}
     const parts=s.split(/->|→/).map(x=>x.trim())
@@ -74,7 +78,7 @@ function listSvg(g){
     return v
   }
   y=lines(32,54,g.title,24,34,ink,'Georgia,serif')
-  y=lines(34,y-5,g.meta.join('   /   ').toUpperCase(),56,13,accent)+30
+  y=lines(34,y-5,[...(g.notes.length ? ['Notes: ' + g.notes.join(' · ')] : []), ...g.meta].join('   /   ').toUpperCase(),56,13,accent)+30
   const refs=new Map()
   for(const [idx,step] of g.steps.entries()){
     const start=y
@@ -179,7 +183,10 @@ function svg(g){
  }
  const x=offsets(widths,26),right=x.at(-1),w=right+26
  const headers=g.meta.map(s=>wrap(s.replace(/^oven /,'Preheat oven to ').replace(/(\d)([FC])$/,'$1°$2').replace(/^pan (.*)$/,'$1 pan'),right-50))
- const top=offsets(headers.map(l=>12+35*l.length),26)
+ if (g.notes.length) {
+    headers.unshift(['Notes'], ...g.notes.map(note => wrap(note, right - 50)))
+  }
+  const top=offsets(headers.map(l=>12+35*l.length),26)
  const y=offsets(rows.map(r=>r.h),top.at(-1)),bottom=y.at(-1),h=bottom+26
  let labels='',path=''
  function boxText(lines,l,r,t,b,left=false){

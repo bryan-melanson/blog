@@ -78,7 +78,7 @@ function printDiagram() { window.print() }
       Write one step per line. Combine inputs with <code>+</code> and introduce an action with <code>-></code>.
       Start with either symbol to reuse the last result. Use <code>eggs -> separate -> [yolks, whites]</code>
       to split an ingredient, then name the part you need in the next step.
-      Use <code>prep "Preheat oven"</code> for a preparation note and <code>#</code> for comments.
+      Use <code>prep "Preheat oven"</code> for a preparation step, <code>note "Prep: 30 min"</code> for each line in Notes, and <code>#</code> for comments.
     </details>
   </div>
 </template>
