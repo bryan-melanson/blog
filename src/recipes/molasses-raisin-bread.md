@@ -43,17 +43,12 @@ steps {
   + raisins -> knead_until_evenly_distributed
   -> knead_by_hand(5..10min) -> dough
 
-  -> cover_with_damp_towel
-  -> rise(warm place, 2..3 hours, until doubled)
-  -> punch_down
-  -> divide_into_4_equal_portions
-  -> shape_into_loaves
+  -> cover_with_damp_towel_and_rise(warm place, 2..3 hours, until doubled)
+  -> punch_down_and_divide_into_4_equal_loaves
   -> place_in_greased_loaf_pans
-  -> cover
-  -> proof(warm place, 1..2 hours, until doubled)
+  -> cover_and_proof(warm place, 1..2 hours, until doubled)
   -> bake(350F, 40..50min)
-  -> remove_from_pans
-  -> cool_on_wire_rack
+  -> remove_and_cool_on_wire_rack
 }
 ```
 
