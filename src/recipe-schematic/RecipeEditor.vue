@@ -6,13 +6,7 @@ import molasses from './MolassesRaisinBread.recipe?raw'
 
 const examples = {
   'Choc Tops': choc,
-  'Molasses Raisin Bread': molasses,
-  'Lemon Dressing': `recipe "Lemon Dressing"
-
-2 tbsp lemon juice -> whisk
-  + 1 tsp mustard -> mix
-  + 4 tbsp olive oil -> emulsify -> dressing
-  -> serve`
+  'Molasses Raisin Bread': molasses
 }
 const selected = ref('Choc Tops')
 const source = ref(choc)
