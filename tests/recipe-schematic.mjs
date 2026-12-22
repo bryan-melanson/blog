@@ -42,3 +42,24 @@ assert.equal(sample.steps.at(-1).repeat.condition, 'ready')
 assert.throws(() => md.render('```recipe\noptional unknown\n```'), /Unknown optional ingredient/)
 assert.match(md.render('```js\nx\n```'), /language-js/)
 console.log('Recipe preview and Markdown checks passed')
+
+import { recipeCatalog } from '../.vitepress/recipe-schematic/catalog.mjs'
+const catalog = recipeCatalog(new URL('../src/recipes/', import.meta.url))
+const linkedMd = new MarkdownIt().use(plugin, catalog)
+const reference = title => 'use ' + title + ' -> bread\nbread -> toast'
+const local = 'https://bryan-melanson.github.io/blog/recipes/molasses-raisin-bread.html'
+for (const [title, href] of [
+  ['"molasses raisin BREAD"', local],
+  ['[Bread](/recipes/molasses-raisin-bread)', local],
+  ['[Molasses Raisin Bread](https://example.com/bread?a=1&b=2)', 'https://example.com/bread?a=1&amp;b=2']
+]) {
+  const source = reference(title)
+  const image = svg(parse(source), catalog)
+  assert.ok(image.includes('<a href="' + href + '"'), image)
+  assert.ok(linkedMd.render('```recipe\n' + source + '\n```').includes(image.slice(image.indexOf('xmlns='))))
+}
+assert.doesNotMatch(svg(parse(reference('"Unknown"')), catalog), /<a /)
+assert.equal(svg(parse(reference('"Choc Tops"') + '\nbread -> slice'), catalog).match(/<a href=/g).length, 2)
+for (const url of ['javascript:alert(1)', 'data:text/html,test', '//example.com', 'https://'])
+  assert.throws(() => parse(reference('[Bread](' + url + ')')), /site path/)
+console.log('Recipe link checks passed')

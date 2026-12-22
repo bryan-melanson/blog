@@ -23,7 +23,7 @@ const file = ref(null)
 const preview = computed(() => {
   try {
     const graph = parse(source.value)
-    return { image: svg(graph), title: graph.title,
+    return { image: svg(graph, __RECIPE_CATALOG__), title: graph.title,
       status: (graph.ingredients.size - graph.choiceOptions.size - graph.uses.size) +
         ' ingredients · ' + graph.steps.length + ' steps' }
   } catch (error) {
@@ -76,7 +76,7 @@ function printDiagram() { window.print() }
       </div>
       <div class="output">
         <strong>Preview</strong>
-        <div v-if="preview.image" class="diagram" role="img" :aria-label="preview.title" v-html="preview.image"></div>
+        <div v-if="preview.image" class="diagram" role="group" :aria-label="preview.title" v-html="preview.image"></div>
       </div>
     </div>
     <details>
@@ -88,7 +88,8 @@ function printDiagram() { window.print() }
       <p><strong>Soup and Toast</strong> shows how to label portions and prepare two dishes together.</p>
       <ul>
         <li>Mark an ingredient with <code>optional herbs "Fresh herbs"</code> or add <code>optional herbs</code> after declaring it.</li>
-        <li>Reference another recipe with <code>use "Crusty Bread" -> bread</code>. This displays its name without loading a file.</li>
+        <li><code>use "Molasses Raisin Bread" -> bread</code> links to a matching blog recipe. Unmatched or ambiguous names stay plain text.</li>
+        <li>Set a link explicitly with <code>use [Bread](/recipes/molasses-raisin-bread) -> bread</code> or use a full HTTPS URL. Links open the recipe without importing its steps.</li>
         <li>Label portions with <code>butter -> divide -> [a "4 tbsp", b "3 tbsp"]</code>. You can put each portion on its own line.</li>
         <li>Put independent steps inside <code>parallel { … }</code> on separate lines. Use their named outputs to bring them together.</li>
       </ul>
