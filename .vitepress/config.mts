@@ -1,4 +1,4 @@
-import recipeSchematic from "./recipe-schematic/markdown-it.cjs";
+import recipeSchematic from "./recipe-schematic/markdown-it.mjs";
 import { defineConfig } from "vitepress";
 import mathjax3 from "markdown-it-mathjax3";
 import { withMermaid } from "vitepress-plugin-mermaid";

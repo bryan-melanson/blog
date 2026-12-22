@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import MarkdownIt from 'markdown-it'
+import plugin from '../.vitepress/recipe-schematic/markdown-it.mjs'
+import { parse, svg } from '../src/recipe-schematic/renderer.mjs'
+
+const md = new MarkdownIt().use(plugin)
+const read = name => readFileSync(new URL('../src/recipe-schematic/' + name + '.recipe', import.meta.url), 'utf8')
+
+for (const name of ['ChocTops', 'MolassesRaisinBread', 'AdvancedSoup', 'FermentedPickles']) {
+  const source = read(name)
+  const markup = md.render('```recipe\n' + source + '\n```')
+  const preview = svg(parse(source))
+  assert.ok(markup.includes(preview.slice(preview.indexOf('xmlns='))), name)
+  assert.doesNotMatch(preview, /NaN|undefined/)
+}
+
+const bread = svg(parse(read('MolassesRaisinBread')))
+assert.match(bread, /Makes 4 loaves/)
+assert.match(bread, /40–50 min/)
+const soup = svg(parse(read('AdvancedSoup')))
+for (const label of ['1/4 cup', '3 tbsp', 'Use recipe: Crusty Bread', 'Fresh herbs (optional)'])
+  assert.ok(soup.includes(label), label)
+assert.equal(soup.match(/parallel 1/g).length, 2)
+const pickles = svg(parse(read('FermentedPickles'))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+assert.match(pickles, /Choose vessel: jar or crock/)
+assert.match(pickles, /Repeat daily.*until sour enough.*Refrigerate/i)
+const sample = parse(`ingredients {
+  salt "Salt"
+}
+optional salt
+1 loaf -> divide -> [
+  half "50%",
+  other "50%"
+]
+half + salt -> season
+repeat hourly { check } until "ready"
+`)
+assert.ok(sample.optional.has('salt'))
+assert.equal(sample.steps[0].outputLabels.other, '50%')
+assert.equal(sample.steps.at(-1).repeat.condition, 'ready')
+assert.throws(() => md.render('```recipe\noptional unknown\n```'), /Unknown optional ingredient/)
+assert.match(md.render('```js\nx\n```'), /language-js/)
+console.log('Recipe preview and Markdown checks passed')

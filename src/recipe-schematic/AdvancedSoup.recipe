@@ -1,0 +1,24 @@
+recipe "Soup and Toast"
+
+ingredients {
+  butter         "7 tbsp butter"
+  onion          "1 diced onion"
+  tomatoes       "1 can tomatoes"
+  cream          "1/4 cup cream"
+  miso           "1 tbsp miso"
+  cheese         "Grated cheese"
+  optional herbs "Fresh herbs"
+}
+
+use "Crusty Bread" -> bread
+
+steps {
+  butter -> divide -> [soup_butter "1/4 cup", toast_butter "3 tbsp"]
+
+  parallel {
+    soup_butter + onion + tomatoes -> simmer -> soup
+    bread + toast_butter + miso + cheese -> broil -> cheesy_toast
+  }
+
+  soup + cream + cheesy_toast + herbs -> serve
+}

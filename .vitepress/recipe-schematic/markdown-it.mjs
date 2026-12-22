@@ -1,6 +1,6 @@
-const { parse, svg } = require('./core.js')
+import { parse, svg } from '../../src/recipe-schematic/renderer.mjs'
 
-module.exports = function recipeSchematic(md) {
+export default function recipeSchematic(md) {
   const fence = md.renderer.rules.fence
   md.renderer.rules.fence = function (tokens, index, options, env, renderer) {
     const token = tokens[index]

@@ -1,0 +1,24 @@
+recipe "Fermented Pickles"
+
+ingredients {
+  cucumbers             "Pickling cucumbers"
+  water                 "Cool water"
+  salt                  "Salt for brine"
+  garlic                "Smashed garlic"
+  dill                  "Dill sprigs"
+  optional grape_leaves "Grape leaves"
+}
+
+choose vessel [jar, crock]
+
+steps {
+  water + salt -> dissolve -> brine
+  cucumbers + garlic + dill + grape_leaves -> pack -> packed_cucumbers
+  packed_cucumbers + brine -> submerge(in chosen vessel) -> fermenting_pickles
+
+  repeat daily {
+    check the brine and taste a pickle
+  } until "sour enough"
+
+  -> refrigerate
+}

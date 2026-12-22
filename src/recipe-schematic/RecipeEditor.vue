@@ -3,10 +3,14 @@ import { ref, computed, onMounted } from 'vue'
 import { parse, svg } from './renderer.mjs'
 import choc from './ChocTops.recipe?raw'
 import molasses from './MolassesRaisinBread.recipe?raw'
+import soup from './AdvancedSoup.recipe?raw'
+import pickles from './FermentedPickles.recipe?raw'
 
 const examples = {
   'Choc Tops': choc,
-  'Molasses Raisin Bread': molasses
+  'Molasses Raisin Bread': molasses,
+  'Soup and Toast': soup,
+  'Fermented Pickles': pickles
 }
 const selected = ref('Choc Tops')
 const source = ref(choc)
@@ -20,7 +24,8 @@ const preview = computed(() => {
   try {
     const graph = parse(source.value)
     return { image: svg(graph), title: graph.title,
-      status: graph.ingredients.size + ' ingredients · ' + graph.steps.length + ' steps' }
+      status: (graph.ingredients.size - graph.choiceOptions.size - graph.uses.size) +
+        ' ingredients · ' + graph.steps.length + ' steps' }
   } catch (error) {
     return { status: error.message }
   }
@@ -80,6 +85,18 @@ function printDiagram() { window.print() }
       Start with either symbol to reuse the last result. Use <code>eggs -> separate -> [yolks, whites]</code>
       to split an ingredient, then name the part you need in the next step.
       Use <code>prep "Preheat oven"</code> for a preparation step, <code>note "Prep: 30 min"</code> for each line in Notes, and <code>#</code> for comments.
+      <p><strong>Soup and Toast</strong> shows how to label portions and prepare two dishes together.</p>
+      <ul>
+        <li>Mark an ingredient with <code>optional herbs "Fresh herbs"</code> or add <code>optional herbs</code> after declaring it.</li>
+        <li>Reference another recipe with <code>use "Crusty Bread" -> bread</code>. This displays its name without loading a file.</li>
+        <li>Label portions with <code>butter -> divide -> [a "4 tbsp", b "3 tbsp"]</code>. You can put each portion on its own line.</li>
+        <li>Put independent steps inside <code>parallel { … }</code> on separate lines. Use their named outputs to bring them together.</li>
+      </ul>
+      <p><strong>Fermented Pickles</strong> shows how to list alternatives and repeat a check.</p>
+      <ul>
+        <li><code>choose vessel [jar, crock]</code> lists the options above the diagram.</li>
+        <li><code>repeat daily { check progress } until "ready"</code> applies to the previous result. Continue with <code>-></code>.</li>
+      </ul>
     </details>
   </div>
 </template>
@@ -94,7 +111,7 @@ button:hover, select:hover { background:var(--vp-c-default-3); }
 .export:hover { background:var(--vp-button-brand-hover-bg); }
 button:disabled { opacity:.5; cursor:default; }
 .panels { display:grid; grid-template-columns:minmax(0, 1fr); gap:20px; }
-label, strong { display:block; margin-bottom:8px; font-weight:600; }
+label, .output strong { display:block; margin-bottom:8px; font-weight:600; }
 textarea, .diagram { width:100%; border:1px solid var(--vp-c-divider); border-radius:8px; }
 textarea { display:block; padding:14px; height:clamp(280px,38vh,420px); resize:vertical; background:var(--vp-code-block-bg); color:var(--vp-c-text-1); font:14px/1.6 var(--vp-font-family-mono); }
 textarea:focus { outline:2px solid var(--vp-c-brand-1); }
