@@ -39,4 +39,4 @@ steps {
 ```
 
 
-[Open in Recipe Editor](/recipe-schematic/?recipe=choc-tops).
+[Open in Recipe Editor](/recipe-schematic/?recipe=choc-tops)
