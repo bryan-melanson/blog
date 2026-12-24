@@ -221,3 +221,17 @@ for (const options of [{}, { timers: true, minWidth: 620 }]) {
   assert.match(filling, /M514 26H710V167/)
   assert.match(svg(parse('1 cup flour + 1 tsp salt -> mix'), {}, options), /M514 26H710V120/)
 }
+
+// The bread source lists yeast first, but the grid starts with flour and salt.
+// After resting, combine those branches before starting the wet ingredients.
+const breadArticle = readFileSync(new URL('../src/recipes/molasses-raisin-bread.md', import.meta.url), 'utf8')
+for (const source of [read('MolassesRaisinBread'), breadArticle.split('```recipe')[1].split('```')[0]]) {
+  const image = svg(parse(source), {}, { timers: true, minWidth: 620 })
+  const cells = [...image.matchAll(/data-guide="(\d+)" data-action="([^"]+)" x="([\d.]+)" y="([\d.]+)"/g)]
+  const block = n => cells.filter(m => Number(m[1]) === n)
+  assert.deepEqual([1,2,3,4,5,6,7].map(n => block(n)[0][2]),
+    ['mix', 'stir', 'sprinkle on top', 'rest', 'mix', 'mix', 'mix slowly'])
+  assert.deepEqual([1,2,3,4,5,6].map(n => block(n).length), [3,3,2,1,1,5])
+  assert.equal(block(1)[0][4], block(5)[0][4])
+  assert.ok(Number(block(5)[0][3]) > Number(block(3).at(-1)[3]))
+}

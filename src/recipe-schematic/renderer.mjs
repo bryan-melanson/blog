@@ -264,9 +264,8 @@ function svgStart(minWidth, gridWidth) {
   return `<svg style="display:block;width:${100 * scale}%;min-width:${minWidth * scale}px;height:auto" `
 }
 
-// Keep source order even when the grid draws branches in a different order.
-function guideLayer(graph, enabled) {
-  const ids = new Map(graph.steps.map((step, i) => [step, i + 1]))
+function guideLayer(steps, enabled) {
+  const ids = new Map(steps.map((step, i) => [step, i + 1]))
   let layer = ''
   return {
     mark(step, left, top, right, bottom) {
@@ -280,7 +279,7 @@ function guideLayer(graph, enabled) {
 }
 
 function listSvg(g, links, timers, minWidth) {
-  const guide = guideLayer(g, minWidth)
+  const guide = guideLayer(g.steps, minWidth)
   let timedStep = null
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const ink = '#213e36',
@@ -389,7 +388,7 @@ function listSvg(g, links, timers, minWidth) {
 // Each preparation occupies a contiguous range of ingredient rows.
 // Inputs first used at different depths leave open space before their join.
 function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
-  const guide = guideLayer(g, minWidth)
+  const guideSteps = []
   const links = new Map(g.links)
   for (const [key, title] of g.uses) {
     const name = title.trim().toLowerCase()
@@ -522,7 +521,11 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
     }
     // Add continuations after the ingredient cell but inside its parent's span.
     // Defer measuring until every branch has contributed its column widths.
-    chain.reverse().slice(1).forEach((instruction, index) => {
+    // Follow the drawn branches in input order. Complete each preparation
+    // before its parent action, including any numbered continuations.
+    chain.reverse()
+    guideSteps.push(...chain)
+    chain.slice(1).forEach((instruction, index) => {
       rows.push({ instruction, depth, number: index + 1, h: 0 })
     })
     return depth
@@ -552,6 +555,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
   for (const key of roots) visit(key)
   for (const key of g.ingredients.keys())
     if (!used.has(key) && !g.choiceOptions.has(key)) visit(key)
+  const guide = guideLayer(guideSteps.concat(finishing), minWidth)
   // Give short actions 40% of the ingredient width. Deep grids share the
   // standard action area so repeated short verbs don't shrink the whole recipe.
   if (widths.length > 1) {
