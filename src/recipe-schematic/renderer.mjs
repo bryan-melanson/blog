@@ -630,6 +630,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
     bottom = edges.at(-1),
     h = bottom + 26
   let labels = '',
+    backgrounds = '',
     path = ''
   function boxText(lines, l, r, t, b, left = false, action = null) {
     lines.forEach((s, i) => {
@@ -655,7 +656,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
   })
   function drawInstruction({ action, lines, end, bold, detail, divider }, number, right, t, b) {
     path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
-    labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
+    backgrounds += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
     labels += '<g fill="#376848" font-weight="bold">'
     boxText([String(number)], 26, numberEnd, t, b)
     labels += '</g>'
@@ -748,14 +749,16 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
     (right - 16) +
     '" height="' +
     (bottom - 16) +
-    '" fill="none" stroke="#fffde0" stroke-width="10"/><path d="' +
+    '" fill="none" stroke="#fffde0" stroke-width="10"/>' +
+    // Paint dividers above the active row, including the number and time columns.
+    backgrounds + guide.markup + '<path d="' +
     path +
     '" stroke="#376848" fill="none" stroke-width="2.6"/><rect x="26" y="26" width="' +
     (right - 26) +
     '" height="' +
     (bottom - 26) +
     '" stroke="#32693c" fill="none" stroke-width="4"/><g font-family="Trebuchet MS,Arial,sans-serif" font-size="30" fill="#161616">' +
-    guide.markup + labels +
+    labels +
     '</g></svg>'
   )
 }

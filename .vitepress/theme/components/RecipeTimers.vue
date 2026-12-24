@@ -128,7 +128,7 @@ onUnmounted(() => {
         </div>
         <small v-if="t.check && !t.checked && !t.done">First check at {{ clock(t.check) }}</small>
         <div class="timer-controls">
-          <button v-if="!t.done" @click="toggle(t)">{{ t.until === null ? 'Resume' : 'Pause' }}</button>
+          <button class="primary" v-if="!t.done" @click="toggle(t)">{{ t.until === null ? 'Resume' : 'Pause' }}</button>
           <button @click="reset(t)">Restart</button>
           <button @click="cancel(t)">{{ t.done ? 'Dismiss' : 'Cancel' }}</button>
         </div>
@@ -146,26 +146,28 @@ onUnmounted(() => {
 
 <style>
 @media screen {
-  [data-recipe-ms] { cursor:pointer; fill:#176247; text-decoration:underline; }
-  [data-recipe-ms]:hover, [data-recipe-ms]:focus-visible { fill:#a93a12; outline:2px solid currentColor; outline-offset:3px; }
+  [data-recipe-ms] { cursor:pointer; fill:#3451b2; text-decoration:underline; }
+  [data-recipe-ms]:hover, [data-recipe-ms]:focus-visible { fill:#25378a; outline:2px solid #3451b2; outline-offset:3px; }
 }
 .recipe-timers {
   position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:60;
   width:min(324px, calc(100vw - 32px)); background:var(--vp-c-bg); color:var(--vp-c-text-1);
-  border-radius:16px; box-shadow:0 6px 34px #102e2638; overflow:hidden; font-size:14px;
+  border:1px solid var(--vp-c-divider); border-radius:12px; box-shadow:var(--vp-shadow-3); overflow:hidden; font-size:14px;
   line-height:1.4; font-variant-numeric:tabular-nums;
 }
 .recipe-timers .timer-live { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 .recipe-timers .timer-header, .recipe-timers .readout { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-.recipe-timers .timer-header { width:100%; background:#245940; color:white; padding:13px 16px; font-weight:600; }
+.recipe-timers .timer-header { width:100%; background:var(--vp-c-bg-soft); color:var(--vp-c-text-1); border-bottom:1px solid var(--vp-c-divider); padding:13px 16px; font-weight:600; }
+.recipe-timers .timer-header span:last-child, .recipe-timers .timer-help button { color:var(--vp-c-brand-1); }
+.recipe-timers .timer-header:hover { background:var(--vp-c-default-soft); }
 .recipe-timers .timer-list { max-height:55vh; overflow:auto; overscroll-behavior:contain; }
 .recipe-timers .timer-item { padding:14px 16px; border-bottom:1px solid var(--vp-c-divider); overflow-wrap:anywhere; }
 .recipe-timers .readout { margin-top:6px; }
-.recipe-timers time { font-size:27px; font-weight:600; }
-.recipe-timers .ready .readout span { background:#ffe09e; color:#633c00; padding:4px 9px; border-radius:8px; font-weight:bold; }
+.recipe-timers time { font-family:var(--vp-font-family-mono); font-size:26px; font-weight:600; }
+.recipe-timers .ready .readout span { background:var(--vp-c-warning-soft); color:var(--vp-c-warning-1); padding:4px 9px; border-radius:8px; font-weight:bold; }
 .recipe-timers .timer-controls { display:flex; gap:6px; margin-top:10px; }
-.recipe-timers .timer-controls button { flex:1; border:1px solid var(--vp-c-divider); background:var(--vp-c-bg-soft); border-radius:8px; min-height:40px; }
-.recipe-timers .timer-controls button:hover { color:var(--vp-c-brand-1); }
+.recipe-timers .timer-controls button { flex:1; min-height:40px; }
+
 .recipe-timers .timer-help { padding:12px 16px; color:var(--vp-c-text-2); font-size:12px; }
 .recipe-timers .timer-help button { text-decoration:underline; font-weight:600; margin-bottom:4px; }
 @media print {

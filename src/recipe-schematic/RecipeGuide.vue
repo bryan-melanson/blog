@@ -1,5 +1,10 @@
+<script>
+// Several component recipes can be open on one page.
+let keyboardOwner = null
+</script>
+
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 
 const root = ref(null)
 const current = ref(0)
@@ -7,6 +12,23 @@ const total = ref(0)
 const name = ref('')
 const controls = ref(null)
 const groups = new Map()
+const forward = ref(null)
+
+function takeFocus() {
+  if (current.value) keyboardOwner = root.value
+}
+
+function navigate(event) {
+  if (!current.value || keyboardOwner !== root.value || event.defaultPrevented ||
+      event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.target !== document.body && event.target !== document &&
+      !controls.value.contains(event.target)) return
+  const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+  if (!delta) return
+  event.preventDefault()
+  const id = current.value + delta
+  if (id >= 1 && id <= total.value) show(id)
+}
 
 onMounted(() => {
   for (const cell of root.value.querySelectorAll('rect[data-guide]')) {
@@ -15,16 +37,30 @@ onMounted(() => {
     groups.get(id).push(cell)
   }
   total.value = groups.size
+  document.addEventListener('keydown', navigate)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', navigate)
+  if (keyboardOwner === root.value) keyboardOwner = null
 })
 
 async function show(id) {
+  const starting = !current.value
   for (const cell of groups.get(current.value) || []) cell.setAttribute('visibility', 'hidden')
   current.value = id > total.value ? 0 : id
   const cells = groups.get(current.value)
-  if (!cells) return
+  if (!cells) {
+    keyboardOwner = null
+    await nextTick()
+    controls.value?.querySelector('button')?.focus({ preventScroll: true })
+    return
+  }
+  takeFocus()
   name.value = cells[0].dataset.action
   for (const cell of cells) cell.setAttribute('visibility', 'visible')
   await nextTick()
+  if (starting) forward.value?.focus({ preventScroll: true })
   const bounds = cells.map(cell => cell.getBoundingClientRect())
   const top = Math.min(...bounds.map(r => r.top))
   const bottom = Math.max(...bounds.map(r => r.bottom))
@@ -40,12 +76,12 @@ async function show(id) {
 
 <template>
   <div ref="root" class="recipe-guide">
-    <div v-if="total" ref="controls" class="guide-bar" :class="{ active: current }">
+    <div v-if="total" ref="controls" class="guide-bar" @focusin="takeFocus" :class="{ active: current }">
       <button v-if="!current" type="button" class="primary" @click="show(1)">Start cooking</button>
       <template v-else>
         <span role="status">{{ current }} / {{ total }} · {{ name }}</span>
-        <button type="button" :disabled="current === 1" @click="show(current - 1)">Back</button>
-        <button type="button" class="primary" @click="show(current + 1)">{{ current === total ? 'Finish' : 'Next' }}</button>
+        <button type="button" aria-keyshortcuts="ArrowLeft" :disabled="current === 1" @click="show(current - 1)"><b aria-hidden="true">←</b> Back</button>
+        <button ref="forward" type="button" class="primary" :aria-keyshortcuts="current < total ? 'ArrowRight' : undefined" @click="show(current + 1)">{{ current === total ? 'Finish' : 'Next' }}<b v-if="current < total" aria-hidden="true"> →</b></button>
         <button type="button" @click="show(0)">Exit</button>
       </template>
     </div>
@@ -59,12 +95,10 @@ async function show(id) {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px;
   background:var(--vp-c-bg); padding:8px 0; font-size:14px;
 }
-.guide-bar.active { position:sticky; }
+.guide-bar.active { position:sticky; border-bottom:1px solid var(--vp-c-divider); }
 .guide-bar span { flex:1 1 160px; font-weight:600; overflow-wrap:anywhere; }
-.guide-bar button { background:var(--vp-c-default-soft); border-radius:8px; padding:8px 14px; min-height:44px; font-weight:600; }
-.guide-bar button.primary { color:white; background:#32693c; }
-.guide-bar button:disabled { opacity:.45; }
-.guide-bar button:hover:enabled { box-shadow:inset 0 0 0 2px #89b58c; }
+.guide-bar button { min-height:44px; padding:6px 14px; }
+.guide-bar button:disabled { opacity:.45; cursor:default; }
 @media (max-width:540px) { .guide-bar span { flex-basis:100%; } }
 @media print { .guide-bar, .recipe-guide :deep([data-guide]) { display:none; } }
 </style>
