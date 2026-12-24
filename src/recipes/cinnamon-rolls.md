@@ -14,7 +14,6 @@ Updated: 2026-12-23
 recipe "Cinnamon Rolls"
 note "Makes 12 rolls | Rise: 1 hr | Proof: 30 min | Bake: 20–25 min"
 prep "Line a 9 x 13 inch pan with parchment and lightly grease it."
-prep "Preheat oven to 350°F during the second rise."
 
 ingredients {
   milk                 "1 cup whole milk at 105°F"
@@ -45,6 +44,7 @@ steps {
   -> cover_with_warm_damp_towel
   -> rise_in_warm_place(1 hr, until doubled)
   -> gently_press_out_air
+  -> preheat_oven_to_350°F
   -> roll_into_rectangle(24 x 12 inches)
   + filling -> spread_evenly
   -> roll_up_from_long_edge
@@ -99,8 +99,6 @@ steps {
 - The dough should be smooth, elastic and slightly tacky.
 - Start with 4 cups of flour and gradually incorporate the
   remaining 1/2 cup only as needed.
-- Prepare the filling during the first rise.
-- Prepare the icing while the rolls are baking.
 - Check the centre rolls for doneness before removing the pan.
 - Apply the icing while the rolls are still hot.
 
@@ -108,7 +106,7 @@ steps {
 
 The rolls can also be prepared the evening before.
 
-1. Follow the recipe through arranging the cut rolls in the pan.
+1. Follow the recipe arranging the cut rolls in the pan.
 2. Cover tightly with plastic wrap.
 3. Refrigerate overnight.
 4. Remove from the refrigerator the following morning.
