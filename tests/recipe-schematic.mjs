@@ -63,3 +63,24 @@ assert.equal(svg(parse(reference('"Choc Tops"') + '\nbread -> slice'), catalog).
 for (const url of ['javascript:alert(1)', 'data:text/html,test', '//example.com', 'https://'])
   assert.throws(() => parse(reference('[Bread](' + url + ')')), /site path/)
 console.log('Recipe link checks passed')
+
+const grouped = svg(parse(`1 cup milk -> stir
+-> proof(5 min)
++ 1 egg -> beat
+-> rest
++ 1 tsp sugar -> mix`))
+for (const label of ['1. Stir', '2. Proof (5 min)', '1. Beat', '2. Rest'])
+  assert.ok(grouped.includes(label), label)
+assert.doesNotMatch(grouped, /3\. |NaN|undefined/)
+
+const { createMarkdownRenderer } = await import('vitepress')
+const page = await createMarkdownRenderer(process.cwd(), {
+  config(md) { md.use(plugin, catalog) }
+})
+const renderPage = (target, headings) => page.render(
+  '```recipe\n' + reference(target) + '\n```\n\n' + headings, {})
+const heading = '## Molasses Raisin Bread'
+const samePage = renderPage('"molasses raisin bread"', heading)
+assert.match(samePage, /<a href="#molasses-raisin-bread" text-decoration=/)
+assert.ok(renderPage('"Molasses Raisin Bread"', heading + '\n\n' + heading).includes(local))
+assert.match(renderPage('[Bread](#other)', '## Bread\n\n## Other'), /<a href="#other" text-decoration=/)

@@ -219,7 +219,7 @@ function parse(source) {
       const [, quoted, label, url, key] = use
       if (url) {
         const href = recipeUrl(url)
-        if (!href) fail('Use a site path starting with / or a full HTTP or HTTPS URL')
+        if (!href) fail('Use a #fragment, a site path starting with / or a full HTTP or HTTPS URL')
         g.links.set(key, href)
       }
       add(key, 'Use recipe: ' + (quoted || label))
@@ -240,6 +240,7 @@ function parse(source) {
 // Absolute destinations keep links usable in downloaded SVG files.
 function recipeUrl(value) {
   if (/[\\\s\x00-\x1f]/.test(value)) return
+  if (/^#[\p{L}\p{M}\p{N}_.:%-]+$/u.test(value)) return value
   if (/^\/(?!\/)/.test(value)) {
     value = value.replace(/^\/blog\//, '/').replace(/^(\/recipes\/[\w-]+)(?=[?#]|$)/, '$1.html')
     return new URL(value.slice(1), 'https://bryan-melanson.github.io/blog/').href
@@ -249,8 +250,9 @@ function recipeUrl(value) {
 }
 
 function linkStart(href) {
-  return '<a href="' + href.replaceAll('&', '&amp;').replaceAll('"', '&quot;') +
-    '" target="_blank" rel="noopener noreferrer" text-decoration="underline" style="cursor:pointer">'
+  const target = href.startsWith('#') ? '' : ' target="_blank" rel="noopener noreferrer"'
+  const url = href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  return '<a href="' + url + '"' + target + ' text-decoration="underline" style="cursor:pointer">'
 }
 
 function listSvg(g, links) {
@@ -423,9 +425,32 @@ function svg(g, recipes = {}) {
       rows.push({ href: links.get(key), lines, h: 12 + 35 * lines.length })
       return 0
     }
+    // Walk back only through unshared, sequential outputs.
+    const chain = [step]
+    let first = step
+    while (!first.parallel && first.outputs.length === 1 && first.inputs.length === 1) {
+      const previous = nodes.get(first.inputs[0])
+      if (!previous || previous.parallel) break
+      chain.push(previous)
+      first = previous
+    }
     const a = rows.length
-    const depth = 1 + Math.max(...step.inputs.map(visit))
+    const depth = 1 + Math.max(...first.inputs.map(visit))
     const b = rows.length
+    if (chain.length > 1) {
+      const lines = chain.reverse().flatMap(({ action, params }, index) => {
+        const title = action.replaceAll('_', ' ')
+        const detail = params.replace(/(\d)\.\.(\d)/g, '$1–$2')
+          .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
+        const prefix = (index + 1) + '. '
+        const text = title[0].toUpperCase() + title.slice(1) + (detail ? ' (' + detail + ')' : '')
+        return wrap(text, 440 - measure(prefix)).map((line, i) => (i ? '   ' : prefix) + line)
+      })
+      widths[depth] = Math.max(widths[depth] || 0, ...lines.map(line => measure(line) + 28))
+      distribute(a, b, lines.length * 35 + 24)
+      cells.push({ a, b, depth, lines, numbered: true })
+      return depth
+    }
     const lines = step.action.split('_')
     if (step.parallel) lines.push('parallel ' + step.parallel)
     for (const arg of step.params
@@ -570,12 +595,12 @@ function svg(g, recipes = {}) {
     labels += '</g>'
     boxText(detail, divider, right, t + 35 * bold.length, b, true)
   })
-  for (const { a, b, depth: d, lines, labels } of cells) {
+  for (const { a, b, depth: d, lines, labels, numbered } of cells) {
     if (labels) {
       boxText(labels, x[d + 1], right, y[a], y[b], true)
       path += 'M26 ' + y[b] + 'H' + right
     }
-    boxText(lines, x[d], x[d + 1], y[a], y[b])
+    boxText(lines, x[d], x[d + 1], y[a], y[b], numbered)
     path +=
       'M' +
       x[1] +

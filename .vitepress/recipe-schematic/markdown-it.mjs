@@ -10,6 +10,20 @@ export default function recipeSchematic(md, recipes) {
 
     try {
       const graph = parse(token.content)
+      // Prefer unique headings on this page, using VitePress's actual IDs.
+      if (graph.uses.size) {
+        const headings = new Map()
+        tokens.forEach((heading, i) => {
+          if (heading.type !== 'heading_open') return
+          const id = heading.attrGet('id')
+          const title = tokens[i + 1]?.content.trim().toLowerCase()
+          if (id && title) headings.set(title, headings.has(title) ? null : id)
+        })
+        for (const [key, title] of graph.uses) {
+          const id = headings.get(title.trim().toLowerCase())
+          if (id && !graph.links.has(key)) graph.links.set(key, '#' + id)
+        }
+      }
       const alt = md.utils.escapeHtml(graph.title || 'Recipe schematic')
       const diagram = svg(graph, recipes).replace('<svg ', () =>
         `<svg role="${graph.uses.size ? 'group' : 'img'}" aria-label="${alt}" style="display:block;width:100%;min-width:620px;height:auto" `)

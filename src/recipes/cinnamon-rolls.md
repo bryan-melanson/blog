@@ -53,6 +53,7 @@ steps {
   -> cover_and_proof(30 min, until nearly doubled)
   -> bake(350°F, 20..25 min, until golden and baked through)
   + icing -> spread_over_hot_rolls
+  -> serve_warm
 }
 ```
 
@@ -60,7 +61,6 @@ steps {
 
 ```recipe
 recipe "Cinnamon Filling"
-note "Make while the dough rises."
 
 ingredients {
   sugar    "1 cup packed brown sugar"
@@ -78,7 +78,6 @@ steps {
 
 ```recipe
 recipe "Cream Cheese Icing"
-note "Make while the rolls bake."
 
 ingredients {
   cheese  "8 oz softened cream cheese"
