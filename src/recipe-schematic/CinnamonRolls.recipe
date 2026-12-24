@@ -36,7 +36,7 @@ steps {
   -> roll_up_from_long_edge
   -> cut_into_12_rolls(2 inches each)
   -> arrange_in_prepared_pan(4 rows of 3)
-  -> preheat_oven_to_350°F
+  -> preheat_oven(350°F)
   -> cover_and_proof(30 min, until nearly doubled)
   -> bake(350°F, 20..25 min, until golden and baked through)
   + icing -> spread_over_hot_rolls

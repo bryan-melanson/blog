@@ -2,12 +2,18 @@
 import { ref, computed, onMounted } from 'vue'
 import { parse, svg } from './renderer.mjs'
 import choc from './ChocTops.recipe?raw'
+import rolls from './CinnamonRolls.recipe?raw'
+import filling from './CinnamonFilling.recipe?raw'
+import icing from './CreamCheeseIcing.recipe?raw'
 import molasses from './MolassesRaisinBread.recipe?raw'
 import soup from './AdvancedSoup.recipe?raw'
 import pickles from './FermentedPickles.recipe?raw'
 
 const examples = {
   'Choc Tops': choc,
+  'Cinnamon Rolls': rolls,
+  'Cinnamon Filling': filling,
+  'Cream Cheese Icing': icing,
   'Molasses Raisin Bread': molasses,
   'Soup and Toast': soup,
   'Fermented Pickles': pickles

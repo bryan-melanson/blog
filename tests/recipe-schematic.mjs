@@ -7,7 +7,7 @@ import { parse, svg } from '../src/recipe-schematic/renderer.mjs'
 const md = new MarkdownIt().use(plugin)
 const read = name => readFileSync(new URL('../src/recipe-schematic/' + name + '.recipe', import.meta.url), 'utf8')
 
-for (const name of ['ChocTops', 'MolassesRaisinBread', 'AdvancedSoup', 'FermentedPickles']) {
+for (const name of ['ChocTops', 'CinnamonRolls', 'CinnamonFilling', 'CreamCheeseIcing', 'MolassesRaisinBread', 'AdvancedSoup', 'FermentedPickles']) {
   const source = read(name)
   const markup = md.render('```recipe\n' + source + '\n```')
   const preview = svg(parse(source))
@@ -114,3 +114,13 @@ assert.deepEqual(rowNumbers(branches), [1, 2, 1, 1, 1])
 for (const label of ['heat', 'Rest', 'Cool', 'beat', 'Chill', 'fold', 'Wait', 'sprinkle', 'Serve'])
   assert.equal(branches.split('>' + label + '<').length, 2, label)
 assert.doesNotMatch(branches, /NaN|undefined|>\d+\. /)
+
+// Details start at the same inset from the ingredient divider at every depth.
+const choc = svg(parse(read('ChocTops')))
+const narrow = svg(parse('1 cup milk -> stir\n-> bake(350F, 20..25min)'))
+for (const diagram of [choc, narrow, svg(parse(read('CinnamonRolls')))]) {
+  assert.match(diagram, /M514 [\d.]+V[\d.]+/)
+  assert.match(diagram, /<text x="526" [^>]*>350°F · 20–25 min</)
+}
+assert.match(choc, /<text x="526" [^>]*>until brown</)
+assert.match(bread, /<text x="526" [^>]*>until foaming</)

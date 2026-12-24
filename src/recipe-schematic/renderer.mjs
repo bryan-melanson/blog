@@ -502,6 +502,14 @@ function svg(g, recipes = {}) {
     const free = widths.slice(required + 1).reduce((a, b) => a + b, 0)
     widths[widths.length - 1] += Math.max(0, 420 - free)
   }
+  // Reserve room for details even on branches with only one narrow action cell.
+  const detailDepth = rows.reduce((depth, row) =>
+    row.instruction?.params ? Math.min(depth, row.depth) : depth,
+    finishing.some(step => step.params) ? widths.length - 1 : Infinity)
+  if (Number.isFinite(detailDepth)) {
+    const span = widths.slice(1, detailDepth + 1).reduce((sum, width) => sum + width, 0)
+    widths[detailDepth] += Math.max(0, 280 - span)
+  }
   const x = offsets(widths, 26),
     right = x.at(-1),
     w = right + 26
@@ -523,7 +531,7 @@ function svg(g, recipes = {}) {
   )
   const numberEnd = 96
   function layoutRow(step, right) {
-    const divider = Math.round(numberEnd + (right - numberEnd) * 0.57)
+    const divider = x[1] // Same grid line as the ingredient/action boundary.
     const action = step.action.replaceAll('_', ' ')
     if (sequential) {
       const additions = step.inputs.filter(key => !nodes.has(key))

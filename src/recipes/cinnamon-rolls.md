@@ -57,6 +57,8 @@ steps {
 }
 ```
 
+[Open Cinnamon Rolls in Recipe Editor](/recipe-schematic/?recipe=cinnamon-rolls)
+
 ## Cinnamon Filling
 
 ```recipe
@@ -73,6 +75,8 @@ steps {
   -> set_aside
 }
 ```
+
+[Open Cinnamon Filling in Recipe Editor](/recipe-schematic/?recipe=cinnamon-filling)
 
 ## Cream Cheese Icing
 
@@ -94,6 +98,8 @@ steps {
 }
 ```
 
+[Open Cream Cheese Icing in Recipe Editor](/recipe-schematic/?recipe=cream-cheese-icing)
+
 ## Notes
 
 - The dough should be smooth, elastic and slightly tacky.
@@ -111,6 +117,3 @@ The rolls can also be prepared the evening before.
 5. Allow approximately 30–40 minutes at room temperature,
    or until the rolls have nearly doubled in size.
 6. Bake and ice as directed above.
-
-
-[Open in Recipe Editor](/recipe-schematic/?recipe=cinnamon-rolls)
