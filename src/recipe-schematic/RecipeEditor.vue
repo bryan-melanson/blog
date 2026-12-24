@@ -9,7 +9,22 @@ import molasses from './MolassesRaisinBread.recipe?raw'
 import soup from './AdvancedSoup.recipe?raw'
 import pickles from './FermentedPickles.recipe?raw'
 
+const blank = `recipe "Untitled Recipe"
+# note "Makes 4 servings"
+# prep "Preheat oven to 350°F"
+
+ingredients {
+  # flour "2 cups flour"
+  # salt "1 tsp salt"
+}
+
+steps {
+  # flour + salt -> mix
+}
+`
+
 const examples = {
+  'Blank Template': blank,
   'Choc Tops': choc,
   'Cinnamon Rolls': rolls,
   'Cinnamon Filling': filling,
@@ -33,6 +48,9 @@ const preview = computed(() => {
       status: (graph.ingredients.size - graph.choiceOptions.size - graph.uses.size) +
         ' ingredients · ' + graph.steps.length + ' steps' }
   } catch (error) {
+    if (error.message.endsWith('Add a step to begin')) {
+      return { empty: true, status: 'Add a step to start the preview.' }
+    }
     return { status: error.message }
   }
 })
@@ -78,10 +96,11 @@ function printDiagram() { window.print() }
       <div class="input">
         <label for="recipe-source">Recipe source</label>
         <textarea id="recipe-source" v-model="source" spellcheck="false" wrap="off" />
-        <div role="status" :class="{ error: !preview.image }">{{ preview.status }}</div>
+        <div role="status" :class="{ error: !preview.image && !preview.empty }">{{ preview.status }}</div>
       </div>
       <div class="output">
         <strong>Preview</strong>
+        <p v-if="preview.empty">Write your ingredients and steps, or remove the # before the example ingredients and step to try them.</p>
         <div v-if="preview.image" class="diagram" role="group" :aria-label="preview.title" v-html="preview.image"></div>
       </div>
     </div>
