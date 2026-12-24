@@ -5,6 +5,9 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 import markdownItAttrs from "markdown-it-attrs";
 import markdownItContainer from "markdown-it-container";
 
+import { recipeCatalog } from "./recipe-schematic/catalog.mjs";
+
+const recipeTitles = recipeCatalog(new URL("../src/recipes/", import.meta.url));
 const customElements = ["mjx-container"];
 
 // Comic section
@@ -190,12 +193,13 @@ export default withMermaid(
 	defineConfig({
 		base: "/blog/",
 		srcDir: "./src",
+		vite: { define: { __RECIPE_CATALOG__: JSON.stringify(recipeTitles) } },
 
 		markdown: {
 			toc: { level: [1, 2, 3] },
 			config: (md) => {
 				md.use(mathjax3);
-				md.use(recipeSchematic);
+				md.use(recipeSchematic, recipeTitles);
 				md.use(markdownItAttrs);
 				md.use(markdownItContainer, "div");
 			},

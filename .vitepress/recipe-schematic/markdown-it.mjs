@@ -1,6 +1,6 @@
 import { parse, svg } from '../../src/recipe-schematic/renderer.mjs'
 
-export default function recipeSchematic(md) {
+export default function recipeSchematic(md, recipes) {
   const fence = md.renderer.rules.fence
   md.renderer.rules.fence = function (tokens, index, options, env, renderer) {
     const token = tokens[index]
@@ -11,8 +11,8 @@ export default function recipeSchematic(md) {
     try {
       const graph = parse(token.content)
       const alt = md.utils.escapeHtml(graph.title || 'Recipe schematic')
-      const diagram = svg(graph).replace('<svg ', () =>
-        `<svg role="img" aria-label="${alt}" style="display:block;width:100%;min-width:620px;height:auto" `)
+      const diagram = svg(graph, recipes).replace('<svg ', () =>
+        `<svg role="${graph.uses.size ? 'group' : 'img'}" aria-label="${alt}" style="display:block;width:100%;min-width:620px;height:auto" `)
       return `<div class="recipe-schematic" v-pre style="overflow-x:auto">${diagram}</div>\n`
     } catch (error) {
       const line = token.map ? ' at line ' + (token.map[0] + 1) : ''

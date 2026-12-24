@@ -10,6 +10,7 @@ function parse(source) {
     choices: [],
     choiceOptions: new Set(),
     uses: new Map(),
+    links: new Map(),
   }
   const known = new Set()
   let section = '',
@@ -213,13 +214,20 @@ function parse(source) {
       g.meta.push('Choose ' + choice[1].replaceAll('_', ' ') + ': ' + options.join(' or '))
       continue
     }
-    const use = s.match(/^use\s+"([^"]+)"\s*(?:->|→)\s*([a-zA-Z_]\w*)$/)
+    const use = s.match(/^use\s+(?:"([^"]+)"|\[([^\]]+)\]\((\S+)\))\s*(?:->|→)\s*([a-zA-Z_]\w*)$/)
     if (use) {
-      add(use[2], 'Use recipe: ' + use[1])
-      g.uses.set(use[2], use[1])
-      last = use[2]
+      const [, quoted, label, url, key] = use
+      if (url) {
+        const href = recipeUrl(url)
+        if (!href) fail('Use a site path starting with / or a full HTTP or HTTPS URL')
+        g.links.set(key, href)
+      }
+      add(key, 'Use recipe: ' + (quoted || label))
+      g.uses.set(key, quoted || label)
+      last = key
       continue
     }
+    if (/^use\s/.test(s)) fail('Expected use "Title" -> key or use [Title](url) -> key')
     addPipeline(s)
   }
   if (control?.type === 'split') fail('Missing ] for split')
@@ -229,7 +237,23 @@ function parse(source) {
   return g
 }
 
-function listSvg(g) {
+// Absolute destinations keep links usable in downloaded SVG files.
+function recipeUrl(value) {
+  if (/[\\\s\x00-\x1f]/.test(value)) return
+  if (/^\/(?!\/)/.test(value)) {
+    value = value.replace(/^\/blog\//, '/').replace(/^(\/recipes\/[\w-]+)(?=[?#]|$)/, '$1.html')
+    return new URL(value.slice(1), 'https://bryan-melanson.github.io/blog/').href
+  }
+  if (!/^https?:\/\//i.test(value)) return
+  try { return new URL(value).href } catch { return }
+}
+
+function linkStart(href) {
+  return '<a href="' + href.replaceAll('&', '&amp;').replaceAll('"', '&quot;') +
+    '" target="_blank" rel="noopener noreferrer" text-decoration="underline" style="cursor:pointer">'
+}
+
+function listSvg(g, links) {
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const ink = '#213e36',
     accent = '#b44726'
@@ -277,7 +301,9 @@ function listSvg(g) {
     const start = y
     for (const input of step.inputs) {
       const name = inputLabel(input, refs)
+      if (links.has(input)) body += linkStart(links.get(input))
       y = lines(34, y, name, 26, 15, refs.has(input) ? accent : ink) + 5
+      if (links.has(input)) body += '</a>'
     }
     const end = y - 26
     const mid = (start + end) / 2 - 5
@@ -315,7 +341,13 @@ function listSvg(g) {
 }
 // Each preparation occupies a contiguous range of ingredient rows.
 // Inputs first used at different depths leave open space before their join.
-function svg(g) {
+function svg(g, recipes = {}) {
+  const links = new Map(g.links)
+  for (const [key, title] of g.uses) {
+    const name = title.trim().toLowerCase()
+    if (!links.has(key) && Object.hasOwn(recipes, name) && recipes[name])
+      links.set(key, recipeUrl(recipes[name]))
+  }
   const used = new Set(),
     nodes = new Map(),
     rows = [],
@@ -373,7 +405,7 @@ function svg(g) {
   for (const step of g.steps) {
     for (const key of step.inputs) {
       // Shared outputs cannot be represented by a single merged cell.
-      if (used.has(key)) return listSvg(g)
+      if (used.has(key)) return listSvg(g, links)
       used.add(key)
     }
     if (step.outputs.length === 1) nodes.set(step.out, step)
@@ -388,7 +420,7 @@ function svg(g) {
     const step = typeof key === 'object' ? key : nodes.get(key)
     if (!step) {
       const lines = wrap(inputLabel(key), 470)
-      rows.push({ lines, h: 12 + 35 * lines.length })
+      rows.push({ href: links.get(key), lines, h: 12 + 35 * lines.length })
       return 0
     }
     const a = rows.length
@@ -517,7 +549,9 @@ function svg(g) {
     path += 'M26 ' + top[i + 1] + 'H' + right
   })
   rows.forEach((row, i) => {
+    if (row.href) labels += linkStart(row.href)
     boxText(row.lines, 26, x[1], y[i], y[i + 1], true)
+    if (row.href) labels += '</a>'
     path += 'M26 ' + y[i + 1] + 'H' + x[1]
   })
   path += 'M' + x[1] + ' ' + y[0] + 'V' + y.at(-1)
