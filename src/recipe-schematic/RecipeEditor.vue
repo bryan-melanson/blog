@@ -44,7 +44,7 @@ const file = ref(null)
 const preview = computed(() => {
   try {
     const graph = parse(source.value)
-    return { image: svg(graph, __RECIPE_CATALOG__), title: graph.title,
+    return { graph, image: svg(graph, __RECIPE_CATALOG__, { timers: true, minWidth: 520 }), title: graph.title,
       status: (graph.ingredients.size - graph.choiceOptions.size - graph.uses.size) +
         ' ingredients · ' + graph.steps.length + ' steps' }
   } catch (error) {
@@ -90,7 +90,7 @@ function printDiagram() { window.print() }
       <button @click="file.click()">Open</button>
       <button @click="download(source, '.recipe', 'text/plain')">Save .recipe</button>
       <button :disabled="!preview.image" @click="printDiagram">Print / PDF</button>
-      <button class="export" :disabled="!preview.image" @click="download(preview.image, '.svg', 'image/svg+xml')">Export SVG</button>
+      <button class="export" :disabled="!preview.image" @click="download(svg(preview.graph, __RECIPE_CATALOG__), '.svg', 'image/svg+xml')">Export SVG</button>
     </div>
     <div class="panels">
       <div class="input">
@@ -142,7 +142,6 @@ textarea, .diagram { width:100%; border:1px solid var(--vp-c-divider); border-ra
 textarea { display:block; padding:14px; height:clamp(280px,38vh,420px); resize:vertical; background:var(--vp-code-block-bg); color:var(--vp-c-text-1); font:14px/1.6 var(--vp-font-family-mono); }
 textarea:focus { outline:2px solid var(--vp-c-brand-1); }
 .diagram { overflow:auto; background:white; }
-.diagram :deep(svg) { display:block; width:100%; min-width:520px; height:auto; }
 [role=status] { color:var(--vp-c-text-2); font-size:13px; margin-top:6px; }
 .error { color:var(--vp-c-danger-1); }
 summary { cursor:pointer; font-weight:600; }
@@ -153,6 +152,6 @@ details { margin-top:16px; }
 @media print {
   :global(.schematic-page .VPNav), :global(.schematic-page .VPLocalNav), :global(.schematic-page .VPFooter), :global(.schematic-page .VPDocFooter), :global(.schematic-page .vp-doc > div > :not(.editor)), .tools, .input, strong, details { display:none !important; }
   .panels { display:block; }
-  .diagram :deep(svg) { min-width:0; max-height:90vh; }
+  .diagram :deep(svg) { min-width:0 !important; max-height:90vh; }
 }
 </style>

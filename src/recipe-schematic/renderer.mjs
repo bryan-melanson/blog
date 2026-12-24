@@ -1,3 +1,4 @@
+import { durations, protectTimes, timerText } from './timers.mjs'
 // Recipe Schematic 0637b24 with blog notes and numbered finishing steps.
 function parse(source) {
   const g = {
@@ -255,7 +256,31 @@ function linkStart(href) {
   return '<a href="' + url + '"' + target + ' text-decoration="underline" style="cursor:pointer">'
 }
 
-function listSvg(g, links) {
+// Use the standard two-column grid as the minimum canvas for display.
+// The list layout has its own smaller type scale. Exports keep intrinsic sizing.
+function svgStart(minWidth, gridWidth) {
+  if (!minWidth) return '<svg '
+  const scale = gridWidth ? Math.min(1, gridWidth / 1180) : 1
+  return `<svg style="display:block;width:${100 * scale}%;min-width:${minWidth * scale}px;height:auto" `
+}
+
+function guideLayer(steps, enabled) {
+  const ids = new Map(steps.map((step, i) => [step, i + 1]))
+  let layer = ''
+  return {
+    mark(step, left, top, right, bottom) {
+      if (!enabled || !ids.has(step)) return
+      const name = step.action.replaceAll('_', ' ').replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+      layer += `<rect data-guide="${ids.get(step)}" data-action="${name}" x="${left + 2}" y="${top + 2}" width="${right - left - 4}" height="${bottom - top - 4}" fill="#ffe596" stroke="#ac6200" stroke-width="3" pointer-events="none" visibility="hidden"/>`
+    },
+    get markup() { return layer }
+  }
+}
+
+function listSvg(g, links, timers, minWidth) {
+  const guide = guideLayer(g.steps, minWidth)
+  let timedStep = null
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const ink = '#213e36',
     accent = '#b44726'
@@ -274,7 +299,7 @@ function listSvg(g, links) {
       '" fill="' +
       color +
       '">' +
-      esc(s) +
+      (timedStep ? timerText(s, timedStep, esc) : esc(s)) +
       '</text>'
   }
   function lines(x, v, s, limit, size = 15, color = ink, face) {
@@ -320,7 +345,25 @@ function listSvg(g, links) {
     body += '<circle cx="346" cy="' + mid + '" r="14" fill="' + ink + '"/>'
     label(346 - 3.6 * String(idx + 1).length, mid + 4, String(idx + 1), 12, 'white', 'monospace')
     let v = lines(372, mid + 6, step.action.replaceAll('_', ' ').toUpperCase(), 19, 17)
-    v = lines(372, v, step.params.replaceAll(',', ' · '), 25, 14, accent)
+    timedStep = timers && step.action
+    const params = step.params.replaceAll(',', ' · ')
+    if (timedStep) {
+      // Break between words, keeping time values and units together.
+      let line = ''
+      for (const word of protectTimes(params).split(' ')) {
+        if (line && line.length + word.length + 1 > 25) {
+          label(372, v, line, 14, accent)
+          v += 20
+          line = ''
+        }
+        line += (line ? ' ' : '') + word
+      }
+      if (line) {
+        label(372, v, line, 14, accent)
+        v += 20
+      }
+    } else v = lines(372, v, params, 25, 14, accent)
+    timedStep = null
     if (step.parallel) v = lines(372, v, 'PARALLEL ' + step.parallel, 25, 13, accent)
     for (const name of step.outputs) {
       const result = name.startsWith('$') ? '' : outputLabel(step, name)
@@ -328,22 +371,24 @@ function listSvg(g, links) {
       if (result) v = lines(372, v, '→ ' + result, 25, 14)
     }
     y = Math.max(y, v) + 3
+    guide.mark(step, 26, start - 29, 614, y)
     body += '<path d="M32 ' + y + ' H608" stroke="#dddcd1"/>'
     y += 34
   }
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="' +
+    svgStart(minWidth) + 'xmlns="http://www.w3.org/2000/svg" width="640" height="' +
     y +
     '" viewBox="0 0 640 ' +
     y +
     '"><rect width="100%" height="100%" fill="#fffdf5"/>' +
-    body +
+    guide.markup + body +
     '</svg>'
   )
 }
 // Each preparation occupies a contiguous range of ingredient rows.
 // Inputs first used at different depths leave open space before their join.
-function svg(g, recipes = {}) {
+function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
+  const guideSteps = []
   const links = new Map(g.links)
   for (const [key, title] of g.uses) {
     const name = title.trim().toLowerCase()
@@ -355,6 +400,7 @@ function svg(g, recipes = {}) {
     rows = [],
     cells = [],
     widths = [488]
+  const preferredActionWidth = Math.ceil(widths[0] * 0.4)
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   function measure(s) {
     return Math.round(
@@ -375,10 +421,12 @@ function svg(g, recipes = {}) {
         )
     )
   }
-  function wrap(s, max) {
+  function wrap(s, max, timed = false) {
+    const keep = timers && timed
+    if (keep) s = protectTimes(s)
     const lines = []
     let line = ''
-    for (const word of s.split(/\s+/)) {
+    for (const word of s.split(keep ? /[^\S\u00a0]+/ : /\s+/)) {
       if (line && measure(line + ' ' + word) > max) {
         lines.push(line)
         line = ''
@@ -407,7 +455,7 @@ function svg(g, recipes = {}) {
   for (const step of g.steps) {
     for (const key of step.inputs) {
       // Shared outputs cannot be represented by a single merged cell.
-      if (used.has(key)) return listSvg(g, links)
+      if (used.has(key)) return listSvg(g, links, timers, minWidth)
       used.add(key)
     }
     if (step.outputs.length === 1) nodes.set(step.out, step)
@@ -437,7 +485,15 @@ function svg(g, recipes = {}) {
     const a = rows.length
     const depth = 1 + Math.max(...first.inputs.map(visit))
     const b = rows.length
-    const lines = first.action.split('_')
+    // Children are visited first. Only direct ingredients still need a right edge.
+    for (let i = a; i < b; i++) {
+      const row = rows[i]
+      if (!row.instruction && row.endDepth == null) {
+        row.endDepth = depth
+        row.owner = first
+      }
+    }
+    const lines = wrap(first.action.replaceAll('_', ' '), preferredActionWidth - 28)
     if (step.parallel) lines.push('parallel ' + step.parallel)
     for (const arg of first.params
       .split(',')
@@ -448,15 +504,15 @@ function svg(g, recipes = {}) {
       if (t) {
         const temp = t[1] + '°' + t[2]
         lines.push(lines.at(-1).endsWith('°F') && t[2] === 'C' ? '(' + temp + ')' : temp)
-      } else if (range) lines.push(range[1] + ' to ' + range[2], range[3])
-      else lines.push(...wrap(arg, 155))
+      } else if (range && !(timers && durations(arg).length)) lines.push(range[1] + ' to ' + range[2], range[3])
+      else lines.push(...wrap(arg, 155, true))
     }
     widths[depth] = Math.max(
       widths[depth] || 71,
       ...lines.map((l) => Math.min(230, measure(l) + 28))
     )
     distribute(a, b, lines.length * 35 + 12)
-    cells.push({ a, b, depth, lines, split: step.outputs.length > 1 })
+    cells.push({ a, b, depth, lines, owner: first, action: first.action, split: step.outputs.length > 1 })
     if (step.outputs.length > 1) {
       const labels = step.outputs.map((name) => references.get(name))
       const lines = labels.flatMap((label) => wrap(label, 390))
@@ -465,7 +521,11 @@ function svg(g, recipes = {}) {
     }
     // Add continuations after the ingredient cell but inside its parent's span.
     // Defer measuring until every branch has contributed its column widths.
-    chain.reverse().slice(1).forEach((instruction, index) => {
+    // Follow the drawn branches in input order. Complete each preparation
+    // before its parent action, including any numbered continuations.
+    chain.reverse()
+    guideSteps.push(...chain)
+    chain.slice(1).forEach((instruction, index) => {
       rows.push({ instruction, depth, number: index + 1, h: 0 })
     })
     return depth
@@ -495,6 +555,13 @@ function svg(g, recipes = {}) {
   for (const key of roots) visit(key)
   for (const key of g.ingredients.keys())
     if (!used.has(key) && !g.choiceOptions.has(key)) visit(key)
+  const guide = guideLayer(guideSteps.concat(finishing), minWidth)
+  // Give short actions 40% of the ingredient width. Deep grids share the
+  // standard action area so repeated short verbs don't shrink the whole recipe.
+  if (widths.length > 1) {
+    const minimum = Math.min(preferredActionWidth, Math.floor(640 / (widths.length - 1)))
+    for (let i = 1; i < widths.length; i++) widths[i] = Math.max(widths[i], minimum)
+  }
   const offsets = (sizes, start) => sizes.reduce((arr, w) => [...arr, arr.at(-1) + w], [start])
   if (splits.length) {
     const required = Math.max(...cells.filter((c) => c.split).map((c) => c.depth))
@@ -540,9 +607,9 @@ function svg(g, recipes = {}) {
           href: links.get(key), lines: wrap(inputLabel(key), widths[0] - 28)
         }))
         const title = action[0].toUpperCase() + action.slice(1)
-        const lines = wrap(title + (step.params ? ' (' + step.params + ')' : ''), widths[1] - 28)
+        const lines = wrap(title + (step.params ? ' (' + step.params + ')' : ''), widths[1] - 28, true)
         const ingredientHeight = ingredients.reduce((sum, item) => sum + 12 + 35 * item.lines.length, 0)
-        return { ingredients, lines, ingredientHeight, height: Math.max(ingredientHeight, 24 + 35 * lines.length) }
+        return { action, ingredients, lines, ingredientHeight, height: Math.max(ingredientHeight, 24 + 35 * lines.length) }
       }
     }
     const parts = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
@@ -556,12 +623,12 @@ function svg(g, recipes = {}) {
     for (const value of times) {
       const joined = bold.at(-1) + ' · ' + value
       if (bold.length && measure(joined) <= detailWidth) bold[bold.length - 1] = joined
-      else bold.push(...wrap(value, detailWidth))
+      else bold.push(...wrap(value, detailWidth, true))
     }
-    const detail = conditions ? wrap(conditions, detailWidth) : []
+    const detail = conditions ? wrap(conditions, detailWidth, true) : []
     const end = parts.length ? divider : right
     const lines = wrap(action[0].toUpperCase() + action.slice(1), end - numberEnd - 28)
-    return { lines, end, bold, detail, divider, height: 24 + 35 * Math.max(lines.length, bold.length + detail.length) }
+    return { action, lines, end, bold, detail, divider, height: 24 + 35 * Math.max(lines.length, bold.length + detail.length) }
   }
   for (const row of rows) {
     if (!row.instruction) continue
@@ -574,10 +641,13 @@ function svg(g, recipes = {}) {
     bottom = edges.at(-1),
     h = bottom + 26
   let labels = '',
+    backgrounds = '',
     path = ''
-  function boxText(lines, l, r, t, b, left = false) {
+  function boxText(lines, l, r, t, b, left = false, action = null) {
     lines.forEach((s, i) => {
-      const sizing = ' textLength="' + Math.min(measure(s), r - l - 20) + '" lengthAdjust="spacingAndGlyphs"'
+      const interactive = timers && action
+      const extra = interactive ? 30 * durations(s).length : 0
+      const sizing = ' textLength="' + Math.min(measure(s) + extra, r - l - 20) + '" lengthAdjust="spacingAndGlyphs"'
       const v = (t + b) / 2 + (i - (lines.length - 1) / 2) * 35 + 10
       labels +=
         '<text x="' +
@@ -587,7 +657,7 @@ function svg(g, recipes = {}) {
         '" text-anchor="' +
         (left ? 'start' : 'middle') +
         '"' + sizing + '>' +
-        esc(s) +
+        (interactive ? timerText(s, action, esc) : esc(s)) +
         '</text>'
     })
   }
@@ -595,9 +665,9 @@ function svg(g, recipes = {}) {
     boxText(lines, 26, right, top[i], top[i + 1])
     path += 'M26 ' + top[i + 1] + 'H' + right
   })
-  function drawInstruction({ lines, end, bold, detail, divider }, number, right, t, b) {
+  function drawInstruction({ action, lines, end, bold, detail, divider }, number, right, t, b) {
     path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
-    labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
+    backgrounds += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
     labels += '<g fill="#376848" font-weight="bold">'
     boxText([String(number)], 26, numberEnd, t, b)
     labels += '</g>'
@@ -605,22 +675,25 @@ function svg(g, recipes = {}) {
     if (end === right) return
     path += `M${divider} ${t}V${b}`
     labels += '<g font-weight="bold">'
-    boxText(bold, divider, right, t, b - 35 * detail.length, true)
+    boxText(bold, divider, right, t, b - 35 * detail.length, true, action)
     labels += '</g>'
-    boxText(detail, divider, right, t + 35 * bold.length, b, true)
+    boxText(detail, divider, right, t + 35 * bold.length, b, true, action)
   }
   rows.forEach((row, i) => {
     if (row.instruction) {
       const edge = x[row.depth + 1]
+      guide.mark(row.instruction, 26, y[i], edge, y[i + 1])
       drawInstruction(row.layout, row.number, edge, y[i], y[i + 1])
       path += `M26 ${y[i + 1]}H${edge}V${y[i]}`
       return
     }
-    path += `M${x[1]} ${y[i]}V${y[i + 1]}`
+    const edge = x[row.endDepth] ?? right
+    guide.mark(row.owner, 26, y[i], edge, y[i + 1])
+    path += `M${edge} ${y[i]}V${y[i + 1]}`
     if (row.href) labels += linkStart(row.href)
-    boxText(row.lines, 26, x[1], y[i], y[i + 1], true)
+    boxText(row.lines, 26, edge, y[i], y[i + 1], true)
     if (row.href) labels += '</a>'
-    path += 'M26 ' + y[i + 1] + 'H' + x[1]
+    path += 'M26 ' + y[i + 1] + 'H' + edge
   })
   let number = 0
   finishRows.forEach((row, i) => {
@@ -633,23 +706,27 @@ function svg(g, recipes = {}) {
       let start = t
       ingredients.forEach((item, index) => {
         const stop = start + 12 + 35 * item.lines.length + extra
+        guide.mark(finishing[i], 26, start, x[1], stop)
         if (index) path += `M26 ${start}H${x[1]}`
         if (item.href) labels += linkStart(item.href)
         boxText(item.lines, 26, x[1], start, stop, true)
         if (item.href) labels += '</a>'
         start = stop
       })
-      boxText(lines, x[1], right, t, b, true)
+      guide.mark(finishing[i], x[1], t, right, b)
+      boxText(lines, x[1], right, t, b, true, row.action)
       return
     }
+    guide.mark(finishing[i], 26, t, right, b)
     drawInstruction(row, ++number, right, t, b)
   })
-  for (const { a, b, depth: d, lines, labels } of cells) {
+  for (const { a, b, depth: d, lines, labels, action, owner } of cells) {
+    guide.mark(owner, x[d], y[a], labels ? right : x[d + 1], y[b])
     if (labels) {
       boxText(labels, x[d + 1], right, y[a], y[b], true)
       path += 'M26 ' + y[b] + 'H' + right
     }
-    boxText(lines, x[d], x[d + 1], y[a], y[b])
+    boxText(lines, x[d], x[d + 1], y[a], y[b], false, action)
     path +=
       'M' +
       x[1] +
@@ -669,7 +746,7 @@ function svg(g, recipes = {}) {
       y[b]
   }
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+    svgStart(minWidth, w) + 'xmlns="http://www.w3.org/2000/svg" width="' +
     w +
     '" height="' +
     h +
@@ -683,7 +760,9 @@ function svg(g, recipes = {}) {
     (right - 16) +
     '" height="' +
     (bottom - 16) +
-    '" fill="none" stroke="#fffde0" stroke-width="10"/><path d="' +
+    '" fill="none" stroke="#fffde0" stroke-width="10"/>' +
+    // Paint dividers above the active row, including the number and time columns.
+    backgrounds + guide.markup + '<path d="' +
     path +
     '" stroke="#376848" fill="none" stroke-width="2.6"/><rect x="26" y="26" width="' +
     (right - 26) +
