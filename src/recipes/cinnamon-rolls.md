@@ -97,8 +97,6 @@ steps {
 ## Notes
 
 - The dough should be smooth, elastic and slightly tacky.
-- Start with 4 cups of flour and gradually incorporate the
-  remaining 1/2 cup only as needed.
 - Check the centre rolls for doneness before removing the pan.
 - Apply the icing while the rolls are still hot.
 
