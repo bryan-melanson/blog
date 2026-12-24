@@ -48,6 +48,11 @@ export function clock(ms) {
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':')
 }
 
+// Recipe ranges store the first check as elapsed time. The display counts down.
+export function checkRemaining(timer) {
+  return timer.duration - timer.check
+}
+
 export function tick(timer, now) {
   if (timer.until === null || timer.done) return
   const left = remaining(timer, now)
@@ -55,7 +60,7 @@ export function tick(timer, now) {
     timer.done = true
     return 'Time is up'
   }
-  if (timer.check && !timer.checked && left <= timer.duration - timer.check) {
+  if (timer.check && !timer.checked && left <= checkRemaining(timer)) {
     timer.checked = true
     return 'Check now · ' + clock(left) + ' left'
   }

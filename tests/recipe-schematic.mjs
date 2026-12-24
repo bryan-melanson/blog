@@ -142,7 +142,7 @@ const edges = [...grid.matchAll(/M(\d+) \d+V\d+M26 \d+H\1/g)].map(m => Number(m[
 assert.equal(edges[0], edges[1])
 assert.ok(edges[1] < edges[2] && edges[2] < edges[3])
 
-import { durations, tick, remaining, clock } from '../src/recipe-schematic/timers.mjs'
+import { checkRemaining, durations, tick, remaining, clock } from '../src/recipe-schematic/timers.mjs'
 const interactive = source => svg(parse(source), {}, { timers: true })
 const cinnamon = interactive(read('CinnamonRolls'))
 assert.equal(cinnamon.match(/data-recipe-ms=/g).length, 5)
@@ -155,6 +155,12 @@ assert.match(interactive('1 cup milk -> heat(3 min)\n+ 1 egg -> mix'), /data-rec
 assert.match(interactive('ingredients {\nmilk 1 cup\n}\nmilk -> heat(60s)\nmilk -> chill'), /data-recipe-ms="60000"/)
 assert.deepEqual(durations('1 hr 30 min, 20..25min, 2 days, 5s').map(d=>d.end),[5400000,1500000,172800000,5000])
 assert.deepEqual(durations('12 inches, 2..3 cups, 350°F, 0 min, 5–2 mins'), [])
+const [bakeRange] = durations('20–25 min')
+const bakeTimer = { duration: bakeRange.end, check: bakeRange.check, until: bakeRange.end }
+assert.equal(clock(checkRemaining(bakeTimer)), '00:05:00')
+assert.equal(tick(bakeTimer, 1199999), undefined)
+assert.equal(tick(bakeTimer, 1200000), 'Check now · 00:05:00 left')
+assert.equal(tick(bakeTimer, 1500000), 'Time is up')
 const timer = { duration: 25000, check: 20000, until: 30000 }
 assert.equal(tick(timer,24999),undefined)
 assert.match(tick(timer,25000),/Check now/)

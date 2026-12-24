@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { clock, remaining, tick } from '../../../src/recipe-schematic/timers.mjs'
+import { checkRemaining, clock, remaining, tick } from '../../../src/recipe-schematic/timers.mjs'
 
 const key = 'recipe-schematic.timers.v1'
 const timers = ref([])
@@ -126,7 +126,7 @@ onUnmounted(() => {
           <time>{{ clock(remaining(t, now)) }}</time>
           <span>{{ t.done ? 'Time is up' : t.until === null ? 'Paused' : t.checked ? 'Check now' : 'Running' }}</span>
         </div>
-        <small v-if="t.check && !t.checked && !t.done">First check at {{ clock(t.check) }}</small>
+        <small v-if="t.check && !t.checked && !t.done">First check at {{ clock(checkRemaining(t)) }} remaining</small>
         <div class="timer-controls">
           <button class="primary" v-if="!t.done" @click="toggle(t)">{{ t.until === null ? 'Resume' : 'Pause' }}</button>
           <button @click="reset(t)">Restart</button>
