@@ -44,12 +44,12 @@ steps {
   -> cover_with_warm_damp_towel
   -> rise_in_warm_place(1 hr, until doubled)
   -> gently_press_out_air
-  -> preheat_oven_to_350°F
   -> roll_into_rectangle(24 x 12 inches)
   + filling -> spread_evenly
   -> roll_up_from_long_edge
   -> cut_into_12_rolls(2 inches each)
   -> arrange_in_prepared_pan(4 rows of 3)
+  -> preheat_oven_to_350°F
   -> cover_and_proof(30 min, until nearly doubled)
   -> bake(350°F, 20..25 min, until golden and baked through)
   + icing -> spread_over_hot_rolls
