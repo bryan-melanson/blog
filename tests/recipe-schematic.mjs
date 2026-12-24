@@ -164,3 +164,21 @@ assert.equal(tick(refreshed,31000),undefined)
 assert.equal(remaining({until:null,left:2000},90000),2000)
 assert.equal(clock(5400000),'01:30:00')
 console.log('Interactive times, static exports, ranges and timer milestones passed')
+
+for (const name of ['CinnamonRolls', 'CinnamonFilling', 'CreamCheeseIcing', 'MolassesRaisinBread']) {
+  const source = read(name)
+  const graph = parse(source)
+  assert.doesNotMatch(svg(graph), /<svg style=/)
+  for (const minWidth of [520, 620]) {
+    const image = minWidth === 520
+      ? svg(graph, {}, { timers: true, minWidth })
+      : md.render('```recipe\n' + source + '\n```')
+    const [, percent, minimum, width] = image.match(/<svg [^>]*?width:([\d.]+)%;min-width:([\d.]+)px[^>]*viewBox="0 0 (\d+)/)
+    for (const container of [375, 900]) {
+      const scale = Math.max(Number(minimum), container * percent / 100) / width
+      const expected = Math.max(container, minWidth) / Math.max(1180, Number(width))
+      assert.ok(Math.abs(scale - expected) < 1e-6, name)
+    }
+  }
+}
+console.log('Recipe grid text scales match on mobile and desktop')

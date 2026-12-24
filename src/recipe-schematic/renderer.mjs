@@ -256,7 +256,15 @@ function linkStart(href) {
   return '<a href="' + url + '"' + target + ' text-decoration="underline" style="cursor:pointer">'
 }
 
-function listSvg(g, links, timers) {
+// Use the standard two-column grid as the minimum canvas for display.
+// The list layout has its own smaller type scale. Exports keep intrinsic sizing.
+function svgStart(minWidth, gridWidth) {
+  if (!minWidth) return '<svg '
+  const scale = gridWidth ? Math.min(1, gridWidth / 1180) : 1
+  return `<svg style="display:block;width:${100 * scale}%;min-width:${minWidth * scale}px;height:auto" `
+}
+
+function listSvg(g, links, timers, minWidth) {
   let timedStep = null
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const ink = '#213e36',
@@ -352,7 +360,7 @@ function listSvg(g, links, timers) {
     y += 34
   }
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="' +
+    svgStart(minWidth) + 'xmlns="http://www.w3.org/2000/svg" width="640" height="' +
     y +
     '" viewBox="0 0 640 ' +
     y +
@@ -363,7 +371,7 @@ function listSvg(g, links, timers) {
 }
 // Each preparation occupies a contiguous range of ingredient rows.
 // Inputs first used at different depths leave open space before their join.
-function svg(g, recipes = {}, { timers = false } = {}) {
+function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
   const links = new Map(g.links)
   for (const [key, title] of g.uses) {
     const name = title.trim().toLowerCase()
@@ -429,7 +437,7 @@ function svg(g, recipes = {}, { timers = false } = {}) {
   for (const step of g.steps) {
     for (const key of step.inputs) {
       // Shared outputs cannot be represented by a single merged cell.
-      if (used.has(key)) return listSvg(g, links, timers)
+      if (used.has(key)) return listSvg(g, links, timers, minWidth)
       used.add(key)
     }
     if (step.outputs.length === 1) nodes.set(step.out, step)
@@ -699,7 +707,7 @@ function svg(g, recipes = {}, { timers = false } = {}) {
       y[b]
   }
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+    svgStart(minWidth, w) + 'xmlns="http://www.w3.org/2000/svg" width="' +
     w +
     '" height="' +
     h +
