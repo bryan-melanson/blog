@@ -401,6 +401,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
     rows = [],
     cells = [],
     widths = [488]
+  const preferredActionWidth = Math.ceil(widths[0] * 0.4)
   const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   function measure(s) {
     return Math.round(
@@ -493,7 +494,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
         row.owner = first
       }
     }
-    const lines = first.action.split('_')
+    const lines = wrap(first.action.replaceAll('_', ' '), preferredActionWidth - 28)
     if (step.parallel) lines.push('parallel ' + step.parallel)
     for (const arg of first.params
       .split(',')
@@ -551,6 +552,12 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
   for (const key of roots) visit(key)
   for (const key of g.ingredients.keys())
     if (!used.has(key) && !g.choiceOptions.has(key)) visit(key)
+  // Give short actions 40% of the ingredient width. Deep grids share the
+  // standard action area so repeated short verbs don't shrink the whole recipe.
+  if (widths.length > 1) {
+    const minimum = Math.min(preferredActionWidth, Math.floor(640 / (widths.length - 1)))
+    for (let i = 1; i < widths.length; i++) widths[i] = Math.max(widths[i], minimum)
+  }
   const offsets = (sizes, start) => sizes.reduce((arr, w) => [...arr, arr.at(-1) + w], [start])
   if (splits.length) {
     const required = Math.max(...cells.filter((c) => c.split).map((c) => c.depth))

@@ -77,7 +77,7 @@ async function show(id) {
 <template>
   <div ref="root" class="recipe-guide">
     <div v-if="total" ref="controls" class="guide-bar" @focusin="takeFocus" :class="{ active: current }">
-      <button v-if="!current" type="button" class="primary" @click="show(1)">Start cooking</button>
+      <button v-if="!current" type="button" class="primary" @click="show(1)">Start</button>
       <template v-else>
         <span role="status">{{ current }} / {{ total }} · {{ name }}</span>
         <button type="button" aria-keyshortcuts="ArrowLeft" :disabled="current === 1" @click="show(current - 1)"><b aria-hidden="true">←</b> Back</button>

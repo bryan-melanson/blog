@@ -127,7 +127,9 @@ assert.match(bread, /<text x="526" [^>]*>until foaming</)
 
 // The yeast skips "stir" and meets "sprinkle on top" directly.
 assert.match(bread, /M514 355V402M26 402H514/)
-assert.match(bread, /M589 402V449M26 449H589/)
+const yeastEdge = bread.match(/M(\d+) 402V449M26 449H\1/)[1]
+assert.ok(Number(yeastEdge) > 514)
+assert.ok(bread.includes('M514 308H' + yeastEdge + 'V402'))
 assert.doesNotMatch(bread, /M514 402V449/)
 assert.match(bread, /M514 449V543/) // Rest details stay on the original divider.
 
@@ -206,3 +208,10 @@ assert.ok(riseHighlight > 0)
 assert.ok(cookingGrid.lastIndexOf('fill="#eff6ed"') < riseHighlight)
 assert.ok(cookingGrid.lastIndexOf('data-guide=') < cookingGrid.indexOf('<path d='))
 assert.ok(cookingGrid.indexOf('<path d=') < cookingGrid.indexOf('<text '))
+
+for (const options of [{}, { timers: true, minWidth: 620 }]) {
+  const filling = svg(parse(read('CinnamonFilling')), {}, options)
+  assert.match(filling, />mix into<.*>even paste</s)
+  assert.match(filling, /M514 26H710V167/)
+  assert.match(svg(parse('1 cup flour + 1 tsp salt -> mix'), {}, options), /M514 26H710V120/)
+}
