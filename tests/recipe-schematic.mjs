@@ -69,9 +69,21 @@ const grouped = svg(parse(`1 cup milk -> stir
 + 1 egg -> beat
 -> rest
 + 1 tsp sugar -> mix`))
-for (const label of ['1. Stir', '2. Proof (5 min)', '1. Beat', '2. Rest'])
-  assert.ok(grouped.includes(label), label)
-assert.doesNotMatch(grouped, /3\. |NaN|undefined/)
+const rowNumbers = image => [...image.matchAll(/<text x="61" [^>]*>(\d+)<\/text>/g)].map(m => Number(m[1]))
+assert.deepEqual(rowNumbers(grouped), [1, 1])
+assert.match(grouped, />Stir<.*>Proof<.*>5 min<.*>Beat<.*>Rest<.*>Mix</s)
+assert.doesNotMatch(grouped, /NaN|undefined/)
+const batches = svg(parse(`1 cup milk -> stir
+-> proof(5 min, until foamy)
+-> stir_again
++ 1 egg -> beat
+-> rest
+-> chill
++ 1 tsp sugar -> mix
+-> serve`))
+assert.deepEqual(rowNumbers(batches), [1, 2, 1, 2, 1])
+assert.match(batches, />Proof<.*>5 min<.*>until foamy<.*>Stir again</s)
+
 
 const { createMarkdownRenderer } = await import('vitepress')
 const page = await createMarkdownRenderer(process.cwd(), {

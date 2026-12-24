@@ -481,9 +481,18 @@ function svg(g, recipes = {}) {
   }
   for (const split of splits) visit(split)
   const roots = [...nodes.keys()].filter((k) => !used.has(k))
-  // Only peel off the final chain that acts on the entire mixture.
+  // A single unbranched mixture can alternate ingredient rows and full-width steps.
+  // Keep the dependency grid for splits, shared mixtures and parallel work.
+  const sequential = roots.length === 1 && !splits.length &&
+    [...g.ingredients.keys()].every(key => used.has(key) || g.choiceOptions.has(key)) &&
+    g.steps.every((step, i) => !step.parallel && (!i || step.inputs.includes(g.steps[i - 1].out))) &&
+    g.steps.some((step, i) => i > 1 && step.inputs.length > 1 && g.steps[i - 1].inputs.length === 1)
   const finishing = []
-  if (roots.length === 1 && [...g.ingredients.keys(), ...references.keys()].every(k => used.has(k) || g.choiceOptions.has(k))) {
+  if (sequential) {
+    widths.push(640)
+    finishing.push(...g.steps)
+    roots.length = 0
+  } else if (roots.length === 1 && [...g.ingredients.keys(), ...references.keys()].every(k => used.has(k) || g.choiceOptions.has(k))) {
     let step = nodes.get(roots[0])
     while (!step.parallel && step.inputs.length === 1 && nodes.has(step.inputs[0])) {
       finishing.push(step)
@@ -529,6 +538,18 @@ function svg(g, recipes = {}) {
     divider = Math.round(numberEnd + (right - numberEnd) * 0.57),
     finishRows = finishing.map(step => {
       const action = step.action.replaceAll('_', ' ')
+      if (sequential) {
+        const additions = step.inputs.filter(key => !nodes.has(key))
+        if (additions.length) {
+          const ingredients = additions.map(key => ({
+            href: links.get(key), lines: wrap(inputLabel(key), widths[0] - 28)
+          }))
+          const title = action[0].toUpperCase() + action.slice(1)
+          const lines = wrap(title + (step.params ? ' (' + step.params + ')' : ''), widths[1] - 28)
+          const ingredientHeight = ingredients.reduce((sum, item) => sum + 12 + 35 * item.lines.length, 0)
+          return { ingredients, lines, ingredientHeight, height: Math.max(ingredientHeight, 24 + 35 * lines.length) }
+        }
+      }
       const parts = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
         .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
         .split(',').map(s => s.trim()).filter(Boolean)
@@ -580,12 +601,29 @@ function svg(g, recipes = {}) {
     path += 'M26 ' + y[i + 1] + 'H' + x[1]
   })
   path += 'M' + x[1] + ' ' + y[0] + 'V' + y.at(-1)
-  finishRows.forEach(({ lines, end, bold, detail }, i) => {
+  let number = 0
+  finishRows.forEach(({ lines, end, bold, detail, ingredients, ingredientHeight }, i) => {
     const t = edges[i], b = edges[i + 1]
+    if (ingredients) {
+      number = 0
+      path += `M26 ${t}H${right}M${x[1]} ${t}V${b}`
+      const extra = (b - t - ingredientHeight) / ingredients.length
+      let start = t
+      ingredients.forEach((item, index) => {
+        const stop = start + 12 + 35 * item.lines.length + extra
+        if (index) path += `M26 ${start}H${x[1]}`
+        if (item.href) labels += linkStart(item.href)
+        boxText(item.lines, 26, x[1], start, stop, true)
+        if (item.href) labels += '</a>'
+        start = stop
+      })
+      boxText(lines, x[1], right, t, b, true)
+      return
+    }
     path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
     labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
     labels += '<g fill="#376848" font-weight="bold">'
-    boxText([String(i + 1)], 26, numberEnd, t, b)
+    boxText([String(++number)], 26, numberEnd, t, b)
     labels += '</g>'
     boxText(lines, numberEnd, end, t, b, true)
     if (end === right) return
