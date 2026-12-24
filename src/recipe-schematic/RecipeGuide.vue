@@ -1,0 +1,70 @@
+<script setup>
+import { nextTick, onMounted, ref } from 'vue'
+
+const root = ref(null)
+const current = ref(0)
+const total = ref(0)
+const name = ref('')
+const controls = ref(null)
+const groups = new Map()
+
+onMounted(() => {
+  for (const cell of root.value.querySelectorAll('rect[data-guide]')) {
+    const id = Number(cell.dataset.guide)
+    if (!groups.has(id)) groups.set(id, [])
+    groups.get(id).push(cell)
+  }
+  total.value = groups.size
+})
+
+async function show(id) {
+  for (const cell of groups.get(current.value) || []) cell.setAttribute('visibility', 'hidden')
+  current.value = id > total.value ? 0 : id
+  const cells = groups.get(current.value)
+  if (!cells) return
+  name.value = cells[0].dataset.action
+  for (const cell of cells) cell.setAttribute('visibility', 'visible')
+  await nextTick()
+  const bounds = cells.map(cell => cell.getBoundingClientRect())
+  const top = Math.min(...bounds.map(r => r.top))
+  const bottom = Math.max(...bounds.map(r => r.bottom))
+  const safeTop = parseFloat(getComputedStyle(controls.value).top) + controls.value.offsetHeight + 12
+  if (top < safeTop || bottom > window.innerHeight - 20) {
+    const space = Math.max(0, window.innerHeight - safeTop - (bottom - top))
+    window.scrollBy(0, top - safeTop - space / 3)
+  }
+  const pane = cells[0].ownerSVGElement.parentElement
+  pane.scrollLeft += Math.min(...bounds.map(r => r.left)) - pane.getBoundingClientRect().left - 12
+}
+</script>
+
+<template>
+  <div ref="root" class="recipe-guide">
+    <div v-if="total" ref="controls" class="guide-bar" :class="{ active: current }">
+      <button v-if="!current" type="button" class="primary" @click="show(1)">Start cooking</button>
+      <template v-else>
+        <span role="status">{{ current }} / {{ total }} · {{ name }}</span>
+        <button type="button" :disabled="current === 1" @click="show(current - 1)">Back</button>
+        <button type="button" class="primary" @click="show(current + 1)">{{ current === total ? 'Finish' : 'Next' }}</button>
+        <button type="button" @click="show(0)">Exit</button>
+      </template>
+    </div>
+    <slot />
+  </div>
+</template>
+
+<style scoped>
+.guide-bar {
+  top:calc(var(--vp-nav-height, 64px) + 48px); z-index:4;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  background:var(--vp-c-bg); padding:8px 0; font-size:14px;
+}
+.guide-bar.active { position:sticky; }
+.guide-bar span { flex:1 1 160px; font-weight:600; overflow-wrap:anywhere; }
+.guide-bar button { background:var(--vp-c-default-soft); border-radius:8px; padding:8px 14px; min-height:44px; font-weight:600; }
+.guide-bar button.primary { color:white; background:#32693c; }
+.guide-bar button:disabled { opacity:.45; }
+.guide-bar button:hover:enabled { box-shadow:inset 0 0 0 2px #89b58c; }
+@media (max-width:540px) { .guide-bar span { flex-basis:100%; } }
+@media print { .guide-bar, .recipe-guide :deep([data-guide]) { display:none; } }
+</style>

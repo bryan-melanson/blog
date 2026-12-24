@@ -82,7 +82,9 @@ function printDiagram() { window.print() }
       </div>
       <div class="output">
         <strong>Preview</strong>
-        <div v-if="preview.image" class="diagram" role="group" :aria-label="preview.title" v-html="preview.image"></div>
+        <RecipeGuide v-if="preview.image" :key="source">
+          <div class="diagram" role="group" :aria-label="preview.title" v-html="preview.image"></div>
+        </RecipeGuide>
       </div>
     </div>
     <details>

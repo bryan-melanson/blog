@@ -2,6 +2,7 @@
 import DefaultTheme from "vitepress/theme";
 import MyLayout from "./components/MyLayout.vue";
 import BryanMelanson from "./components/BryanMelanson.vue";
+import RecipeGuide from "../../src/recipe-schematic/RecipeGuide.vue";
 import ComicViewer from "../../src/components/ComicViewer.vue";
 import "./style.css";
 import "./styles/mathjax3.css";
@@ -16,6 +17,7 @@ export default {
 	enhanceApp({ app, router, siteData }) {
 		app.component("BryanMelanson", BryanMelanson);
 		app.component("ComicViewer", ComicViewer);
+		app.component("RecipeGuide", RecipeGuide);
 
 		// Mermaid logic must run in onMounted() to avoid SSR issues
 		onMounted(() => {

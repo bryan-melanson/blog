@@ -10,7 +10,7 @@ const read = name => readFileSync(new URL('../src/recipe-schematic/' + name + '.
 for (const name of ['ChocTops', 'CinnamonRolls', 'CinnamonFilling', 'CreamCheeseIcing', 'MolassesRaisinBread', 'AdvancedSoup', 'FermentedPickles']) {
   const source = read(name)
   const markup = md.render('```recipe\n' + source + '\n```')
-  const preview = svg(parse(source), {}, { timers: true })
+  const preview = svg(parse(source), {}, { timers: true, minWidth: 620 })
   assert.ok(markup.includes(preview.slice(preview.indexOf('xmlns='))), name)
   assert.doesNotMatch(preview, /NaN|undefined/)
 }
@@ -54,7 +54,7 @@ for (const [title, href] of [
   ['[Molasses Raisin Bread](https://example.com/bread?a=1&b=2)', 'https://example.com/bread?a=1&amp;b=2']
 ]) {
   const source = reference(title)
-  const image = svg(parse(source), catalog)
+  const image = svg(parse(source), catalog, { timers: true, minWidth: 620 })
   assert.ok(image.includes('<a href="' + href + '"'), image)
   assert.ok(linkedMd.render('```recipe\n' + source + '\n```').includes(image.slice(image.indexOf('xmlns='))))
 }
@@ -182,3 +182,20 @@ for (const name of ['CinnamonRolls', 'CinnamonFilling', 'CreamCheeseIcing', 'Mol
   }
 }
 console.log('Recipe grid text scales match on mobile and desktop')
+
+function guideCounts(source) {
+  const graph = parse(source)
+  const markup = svg(graph, {}, { timers: true, minWidth: 620 })
+  assert.doesNotMatch(svg(graph), /data-guide=/)
+  const ids = [...markup.matchAll(/data-guide="(\d+)"/g)].map(match => Number(match[1]))
+  const counts = graph.steps.map((_, index) => ids.filter(id => id === index + 1).length)
+  assert.ok(counts.every(Boolean), graph.title)
+  return counts
+}
+const rollsGuide = guideCounts(read('CinnamonRolls'))
+assert.deepEqual(rollsGuide.slice(0, 5), [4, 1, 5, 4, 2])
+assert.deepEqual(rollsGuide.slice(5, 12), Array(7).fill(1))
+assert.deepEqual(guideCounts(read('CreamCheeseIcing')), [3, 4, 1])
+assert.deepEqual(guideCounts('ingredients {\nmilk 1 cup\n}\nmilk -> heat(60s)\nmilk -> chill'), [1, 1])
+for (const name of ['ChocTops', 'AdvancedSoup', 'FermentedPickles', 'MolassesRaisinBread']) guideCounts(read(name))
+console.log('Cooking guide groups, numbered instructions and shared inputs passed')
