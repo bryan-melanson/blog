@@ -1,0 +1,15 @@
+recipe "Cream Cheese Icing"
+
+ingredients {
+  cheese  "8 oz softened cream cheese"
+  butter  "1/4 cup softened salted butter"
+  sugar   "2 cups powdered sugar"
+  vanilla "1/2 tsp vanilla extract"
+  salt    "1/8 tsp fine sea salt"
+}
+
+steps {
+  cheese + butter -> beat_until_smooth
+  + sugar + vanilla + salt -> beat_until_creamy
+  -> keep_at_room_temperature_until_rolls_are_ready
+}

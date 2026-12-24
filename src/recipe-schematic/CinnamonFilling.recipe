@@ -1,0 +1,12 @@
+recipe "Cinnamon Filling"
+
+ingredients {
+  sugar    "1 cup packed brown sugar"
+  cinnamon "2 1/2 tbsp ground cinnamon"
+  butter   "6 tbsp softened salted butter"
+}
+
+steps {
+  sugar + cinnamon + butter -> mix_into_even_paste
+  -> set_aside
+}

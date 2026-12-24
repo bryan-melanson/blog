@@ -444,9 +444,14 @@ function svg(g, recipes = {}) {
           .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
         const prefix = (index + 1) + '. '
         const text = title[0].toUpperCase() + title.slice(1) + (detail ? ' (' + detail + ')' : '')
-        return wrap(text, 440 - measure(prefix)).map((line, i) => (i ? '   ' : prefix) + line)
+        // SVG collapses leading spaces. Keep the hanging indent out of textLength.
+        const indent = measure(prefix)
+        return wrap(text, 440 - indent).map((line, i) => ({
+          text: i ? line : prefix + line,
+          indent: i ? indent : 0
+        }))
       })
-      widths[depth] = Math.max(widths[depth] || 0, ...lines.map(line => measure(line) + 28))
+      widths[depth] = Math.max(widths[depth] || 0, ...lines.map(({ text, indent }) => indent + measure(text) + 28))
       distribute(a, b, lines.length * 35 + 24)
       cells.push({ a, b, depth, lines, numbered: true })
       return depth
@@ -574,18 +579,23 @@ function svg(g, recipes = {}) {
   let labels = '',
     path = ''
   function boxText(lines, l, r, t, b, left = false) {
-    lines.forEach((s, i) => {
+    lines.forEach((line, i) => {
+      const { text: s, indent = 0 } = typeof line === 'string' ? { text: line } : line
+      const available = r - l - 20 - indent
+      const width = measure(s)
+      // Leave short continuations at the font's natural width.
+      const sizing = indent && width * 1.2 <= available
+        ? ''
+        : ' textLength="' + Math.min(width, available) + '" lengthAdjust="spacingAndGlyphs"'
       const v = (t + b) / 2 + (i - (lines.length - 1) / 2) * 35 + 10
       labels +=
         '<text x="' +
-        (left ? l + 12 : (l + r) / 2) +
+        (left ? l + 12 + indent : (l + r) / 2) +
         '" y="' +
         v +
         '" text-anchor="' +
         (left ? 'start' : 'middle') +
-        '" textLength="' +
-        Math.min(measure(s), r - l - 20) +
-        '" lengthAdjust="spacingAndGlyphs">' +
+        '"' + sizing + '>' +
         esc(s) +
         '</text>'
     })

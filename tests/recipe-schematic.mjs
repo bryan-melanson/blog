@@ -96,3 +96,10 @@ const samePage = renderPage('"molasses raisin bread"', heading)
 assert.match(samePage, /<a href="#molasses-raisin-bread" text-decoration=/)
 assert.ok(renderPage('"Molasses Raisin Bread"', heading + '\n\n' + heading).includes(local))
 assert.match(renderPage('[Bread](#other)', '## Bread\n\n## Other'), /<a href="#other" text-decoration=/)
+
+// Continuation lines in a branched mixture use a real hanging indent.
+const restLine = bread.match(/<text x="([\d.]+)"[^>]*>2\. Rest \(10 minutes, until<\/text>/)
+const foamLine = bread.match(/<text x="([\d.]+)"[^>]*>foaming\)<\/text>/)
+assert.ok(restLine && foamLine)
+assert.ok(Number(foamLine[1]) > Number(restLine[1]))
+assert.doesNotMatch(foamLine[0], /textLength|lengthAdjust/)

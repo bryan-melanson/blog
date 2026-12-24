@@ -111,3 +111,6 @@ The rolls can also be prepared the evening before.
 5. Allow approximately 30–40 minutes at room temperature,
    or until the rolls have nearly doubled in size.
 6. Bake and ice as directed above.
+
+
+[Open in Recipe Editor](/recipe-schematic/?recipe=cinnamon-rolls)

@@ -1,0 +1,44 @@
+recipe "Cinnamon Rolls"
+note "Makes 12 rolls | Rise: 1 hr | Proof: 30 min | Bake: 20–25 min"
+prep "Line a 9 x 13 inch pan with parchment and lightly grease it."
+
+ingredients {
+  milk                 "1 cup whole milk at 105°F"
+  starter_sugar        "1 tbsp granulated sugar"
+  yeast                "1 tbsp active dry yeast"
+  sugar                "1/2 cup granulated sugar"
+  eggs                 "2 large eggs at room temperature"
+  butter               "6 tbsp melted salted butter"
+  vanilla              "1 tsp vanilla extract"
+  flour                "4 cups all-purpose flour"
+  salt                 "1 tsp fine sea salt"
+  cinnamon             "1 tsp ground cinnamon"
+  optional extra_flour "Up to 1/2 cup more all-purpose flour"
+}
+
+use "Cinnamon Filling" -> filling
+use "Cream Cheese Icing" -> icing
+
+steps {
+  milk + starter_sugar + yeast -> stir
+  -> proof(5 min, until foamy)
+  + sugar + eggs + butter + vanilla -> mix_with_dough_hook
+  + flour + salt + cinnamon -> knead_until_dough_comes_together
+  + extra_flour -> add_only_if_sticky(1 tbsp at a time)
+  -> knead_on_floured_surface(3..5 min, until smooth and elastic)
+  -> shape_into_ball
+  -> place_in_greased_bowl
+  -> cover_with_warm_damp_towel
+  -> rise_in_warm_place(1 hr, until doubled)
+  -> gently_press_out_air
+  -> roll_into_rectangle(24 x 12 inches)
+  + filling -> spread_evenly
+  -> roll_up_from_long_edge
+  -> cut_into_12_rolls(2 inches each)
+  -> arrange_in_prepared_pan(4 rows of 3)
+  -> preheat_oven_to_350°F
+  -> cover_and_proof(30 min, until nearly doubled)
+  -> bake(350°F, 20..25 min, until golden and baked through)
+  + icing -> spread_over_hot_rolls
+  -> serve_warm
+}
