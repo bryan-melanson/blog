@@ -34,7 +34,7 @@ const examples = {
   'Fermented Pickles': pickles
 }
 const selected = ref('Choc Tops')
-const source = ref(choc)
+const source = ref(examples[selected.value])
 onMounted(() => {
   const slug = new URLSearchParams(window.location.search).get('recipe')
   const name = Object.keys(examples).find(key => key.toLowerCase().replaceAll(' ', '-') === slug)
@@ -82,9 +82,9 @@ function printDiagram() { window.print() }
 <template>
   <div class="editor">
     <div class="recipe-editor-tools">
-      <select aria-label="Example recipe" :value="selected" @change="choose">
-        <option disabled value="">Opened file</option>
-        <option v-for="(_, name) in examples" :key="name">{{ name }}</option>
+      <select aria-label="Example recipe" @change="choose">
+        <option disabled value="" :selected="selected === ''">Opened file</option>
+        <option v-for="(_, name) in examples" :key="name" :value="name" :selected="name === selected">{{ name }}</option>
       </select>
       <input ref="file" hidden type="file" accept=".recipe,.txt" @change="openFile">
       <button class="primary" @click="file.click()">Open</button>
