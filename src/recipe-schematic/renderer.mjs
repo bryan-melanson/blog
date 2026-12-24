@@ -437,28 +437,9 @@ function svg(g, recipes = {}) {
     const a = rows.length
     const depth = 1 + Math.max(...first.inputs.map(visit))
     const b = rows.length
-    if (chain.length > 1) {
-      const lines = chain.reverse().flatMap(({ action, params }, index) => {
-        const title = action.replaceAll('_', ' ')
-        const detail = params.replace(/(\d)\.\.(\d)/g, '$1–$2')
-          .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
-        const prefix = (index + 1) + '. '
-        const text = title[0].toUpperCase() + title.slice(1) + (detail ? ' (' + detail + ')' : '')
-        // SVG collapses leading spaces. Keep the hanging indent out of textLength.
-        const indent = measure(prefix)
-        return wrap(text, 440 - indent).map((line, i) => ({
-          text: i ? line : prefix + line,
-          indent: i ? indent : 0
-        }))
-      })
-      widths[depth] = Math.max(widths[depth] || 0, ...lines.map(({ text, indent }) => indent + measure(text) + 28))
-      distribute(a, b, lines.length * 35 + 24)
-      cells.push({ a, b, depth, lines, numbered: true })
-      return depth
-    }
-    const lines = step.action.split('_')
+    const lines = first.action.split('_')
     if (step.parallel) lines.push('parallel ' + step.parallel)
-    for (const arg of step.params
+    for (const arg of first.params
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)) {
@@ -482,6 +463,11 @@ function svg(g, recipes = {}) {
       distribute(a, b, lines.length * 35 + 12)
       cells.at(-1).labels = lines
     }
+    // Add continuations after the ingredient cell but inside its parent's span.
+    // Defer measuring until every branch has contributed its column widths.
+    chain.reverse().slice(1).forEach((instruction, index) => {
+      rows.push({ instruction, depth, number: index + 1, h: 0 })
+    })
     return depth
   }
   for (const split of splits) visit(split)
@@ -535,62 +521,59 @@ function svg(g, recipes = {}) {
     headers.map((l) => 12 + 35 * l.length),
     26
   )
-  const y = offsets(
-      rows.map((r) => r.h),
-      top.at(-1)
-    ),
-    numberEnd = 96,
-    divider = Math.round(numberEnd + (right - numberEnd) * 0.57),
-    finishRows = finishing.map(step => {
-      const action = step.action.replaceAll('_', ' ')
-      if (sequential) {
-        const additions = step.inputs.filter(key => !nodes.has(key))
-        if (additions.length) {
-          const ingredients = additions.map(key => ({
-            href: links.get(key), lines: wrap(inputLabel(key), widths[0] - 28)
-          }))
-          const title = action[0].toUpperCase() + action.slice(1)
-          const lines = wrap(title + (step.params ? ' (' + step.params + ')' : ''), widths[1] - 28)
-          const ingredientHeight = ingredients.reduce((sum, item) => sum + 12 + 35 * item.lines.length, 0)
-          return { ingredients, lines, ingredientHeight, height: Math.max(ingredientHeight, 24 + 35 * lines.length) }
-        }
+  const numberEnd = 96
+  function layoutRow(step, right) {
+    const divider = Math.round(numberEnd + (right - numberEnd) * 0.57)
+    const action = step.action.replaceAll('_', ' ')
+    if (sequential) {
+      const additions = step.inputs.filter(key => !nodes.has(key))
+      if (additions.length) {
+        const ingredients = additions.map(key => ({
+          href: links.get(key), lines: wrap(inputLabel(key), widths[0] - 28)
+        }))
+        const title = action[0].toUpperCase() + action.slice(1)
+        const lines = wrap(title + (step.params ? ' (' + step.params + ')' : ''), widths[1] - 28)
+        const ingredientHeight = ingredients.reduce((sum, item) => sum + 12 + 35 * item.lines.length, 0)
+        return { ingredients, lines, ingredientHeight, height: Math.max(ingredientHeight, 24 + 35 * lines.length) }
       }
-      const parts = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
-        .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
-        .split(',').map(s => s.trim()).filter(Boolean)
-      const timed = s => /\d\s*(?:°[FC]|hours?|hrs?|minutes?|mins?|seconds?|secs?|h|s)\b/i.test(s)
-      const detailWidth = right - divider - 28
-      const times = parts.filter(timed)
-      const conditions = parts.filter(s => !timed(s)).join(', ')
-      const bold = []
-      for (const value of times) {
-        const joined = bold.at(-1) + ' · ' + value
-        if (bold.length && measure(joined) <= detailWidth) bold[bold.length - 1] = joined
-        else bold.push(...wrap(value, detailWidth))
-      }
-      const detail = conditions ? wrap(conditions, detailWidth) : []
-      const end = parts.length ? divider : right
-      const lines = wrap(action[0].toUpperCase() + action.slice(1), end - numberEnd - 28)
-      return { lines, end, bold, detail, height: 24 + 35 * Math.max(lines.length, bold.length + detail.length) }
-    }),
+    }
+    const parts = step.params.replace(/(\d)\.\.(\d)/g, '$1–$2')
+      .replace(/(\d)([FC])\b/g, '$1°$2').replace(/(\d)(min|hr)\b/g, '$1 $2')
+      .split(',').map(s => s.trim()).filter(Boolean)
+    const timed = s => /\d\s*(?:°[FC]|hours?|hrs?|minutes?|mins?|seconds?|secs?|h|s)\b/i.test(s)
+    const detailWidth = right - divider - 28
+    const times = parts.filter(timed)
+    const conditions = parts.filter(s => !timed(s)).join(', ')
+    const bold = []
+    for (const value of times) {
+      const joined = bold.at(-1) + ' · ' + value
+      if (bold.length && measure(joined) <= detailWidth) bold[bold.length - 1] = joined
+      else bold.push(...wrap(value, detailWidth))
+    }
+    const detail = conditions ? wrap(conditions, detailWidth) : []
+    const end = parts.length ? divider : right
+    const lines = wrap(action[0].toUpperCase() + action.slice(1), end - numberEnd - 28)
+    return { lines, end, bold, detail, divider, height: 24 + 35 * Math.max(lines.length, bold.length + detail.length) }
+  }
+  for (const row of rows) {
+    if (!row.instruction) continue
+    row.layout = layoutRow(row.instruction, x[row.depth + 1])
+    row.h = Math.max(row.h, row.layout.height)
+  }
+  const y = offsets(rows.map(row => row.h), top.at(-1)),
+    finishRows = finishing.map(step => layoutRow(step, right)),
     edges = offsets(finishRows.map(row => row.height), y.at(-1)),
     bottom = edges.at(-1),
     h = bottom + 26
   let labels = '',
     path = ''
   function boxText(lines, l, r, t, b, left = false) {
-    lines.forEach((line, i) => {
-      const { text: s, indent = 0 } = typeof line === 'string' ? { text: line } : line
-      const available = r - l - 20 - indent
-      const width = measure(s)
-      // Leave short continuations at the font's natural width.
-      const sizing = indent && width * 1.2 <= available
-        ? ''
-        : ' textLength="' + Math.min(width, available) + '" lengthAdjust="spacingAndGlyphs"'
+    lines.forEach((s, i) => {
+      const sizing = ' textLength="' + Math.min(measure(s), r - l - 20) + '" lengthAdjust="spacingAndGlyphs"'
       const v = (t + b) / 2 + (i - (lines.length - 1) / 2) * 35 + 10
       labels +=
         '<text x="' +
-        (left ? l + 12 + indent : (l + r) / 2) +
+        (left ? l + 12 : (l + r) / 2) +
         '" y="' +
         v +
         '" text-anchor="' +
@@ -604,15 +587,36 @@ function svg(g, recipes = {}) {
     boxText(lines, 26, right, top[i], top[i + 1])
     path += 'M26 ' + top[i + 1] + 'H' + right
   })
+  function drawInstruction({ lines, end, bold, detail, divider }, number, right, t, b) {
+    path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
+    labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
+    labels += '<g fill="#376848" font-weight="bold">'
+    boxText([String(number)], 26, numberEnd, t, b)
+    labels += '</g>'
+    boxText(lines, numberEnd, end, t, b, true)
+    if (end === right) return
+    path += `M${divider} ${t}V${b}`
+    labels += '<g font-weight="bold">'
+    boxText(bold, divider, right, t, b - 35 * detail.length, true)
+    labels += '</g>'
+    boxText(detail, divider, right, t + 35 * bold.length, b, true)
+  }
   rows.forEach((row, i) => {
+    if (row.instruction) {
+      const edge = x[row.depth + 1]
+      drawInstruction(row.layout, row.number, edge, y[i], y[i + 1])
+      path += `M26 ${y[i + 1]}H${edge}V${y[i]}`
+      return
+    }
+    path += `M${x[1]} ${y[i]}V${y[i + 1]}`
     if (row.href) labels += linkStart(row.href)
     boxText(row.lines, 26, x[1], y[i], y[i + 1], true)
     if (row.href) labels += '</a>'
     path += 'M26 ' + y[i + 1] + 'H' + x[1]
   })
-  path += 'M' + x[1] + ' ' + y[0] + 'V' + y.at(-1)
   let number = 0
-  finishRows.forEach(({ lines, end, bold, detail, ingredients, ingredientHeight }, i) => {
+  finishRows.forEach((row, i) => {
+    const { lines, ingredients, ingredientHeight } = row
     const t = edges[i], b = edges[i + 1]
     if (ingredients) {
       number = 0
@@ -630,25 +634,14 @@ function svg(g, recipes = {}) {
       boxText(lines, x[1], right, t, b, true)
       return
     }
-    path += `M26 ${t}H${right}M${numberEnd} ${t}V${b}`
-    labels += `<rect x="28" y="${t + 2}" width="${numberEnd - 30}" height="${b - t - 4}" fill="#eff6ed"/>`
-    labels += '<g fill="#376848" font-weight="bold">'
-    boxText([String(++number)], 26, numberEnd, t, b)
-    labels += '</g>'
-    boxText(lines, numberEnd, end, t, b, true)
-    if (end === right) return
-    path += `M${divider} ${t}V${b}`
-    labels += '<g font-weight="bold">'
-    boxText(bold, divider, right, t, b - 35 * detail.length, true)
-    labels += '</g>'
-    boxText(detail, divider, right, t + 35 * bold.length, b, true)
+    drawInstruction(row, ++number, right, t, b)
   })
-  for (const { a, b, depth: d, lines, labels, numbered } of cells) {
+  for (const { a, b, depth: d, lines, labels } of cells) {
     if (labels) {
       boxText(labels, x[d + 1], right, y[a], y[b], true)
       path += 'M26 ' + y[b] + 'H' + right
     }
-    boxText(lines, x[d], x[d + 1], y[a], y[b], numbered)
+    boxText(lines, x[d], x[d + 1], y[a], y[b])
     path +=
       'M' +
       x[1] +

@@ -97,9 +97,20 @@ assert.match(samePage, /<a href="#molasses-raisin-bread" text-decoration=/)
 assert.ok(renderPage('"Molasses Raisin Bread"', heading + '\n\n' + heading).includes(local))
 assert.match(renderPage('[Bread](#other)', '## Bread\n\n## Other'), /<a href="#other" text-decoration=/)
 
-// Continuation lines in a branched mixture use a real hanging indent.
-const restLine = bread.match(/<text x="([\d.]+)"[^>]*>2\. Rest \(10 minutes, until<\/text>/)
-const foamLine = bread.match(/<text x="([\d.]+)"[^>]*>foaming\)<\/text>/)
-assert.ok(restLine && foamLine)
-assert.ok(Number(foamLine[1]) > Number(restLine[1]))
-assert.doesNotMatch(foamLine[0], /textLength|lengthAdjust/)
+// Each branch keeps its ingredient action and starts numbering below it.
+assert.deepEqual(rowNumbers(bread), [1, 1, 1, 2, 3, 4, 5, 6])
+assert.match(bread, />Rest<.*>10 minutes<.*>until foaming</s)
+assert.doesNotMatch(bread, />\d+\. /)
+const branches = svg(parse(`1 cup milk -> heat
+-> rest(10 min)
+-> cool -> base
+2 eggs -> beat
+-> chill -> foam
+base + foam -> fold
+-> wait
++ 1 tbsp sugar -> sprinkle
+-> serve`))
+assert.deepEqual(rowNumbers(branches), [1, 2, 1, 1, 1])
+for (const label of ['heat', 'Rest', 'Cool', 'beat', 'Chill', 'fold', 'Wait', 'sprinkle', 'Serve'])
+  assert.equal(branches.split('>' + label + '<').length, 2, label)
+assert.doesNotMatch(branches, /NaN|undefined|>\d+\. /)
