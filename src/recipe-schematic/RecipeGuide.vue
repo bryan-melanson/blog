@@ -92,12 +92,11 @@ async function show(id) {
 <style scoped>
 .guide-bar {
   top:calc(var(--vp-nav-height, 64px) + 48px); z-index:4;
-  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
-  background:var(--vp-c-bg); padding:8px 0; font-size:14px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+  background:var(--vp-c-bg); padding:6px 0; font-size:14px;
 }
 .guide-bar.active { position:sticky; border-bottom:1px solid var(--vp-c-divider); }
 .guide-bar span { flex:1 1 160px; font-weight:600; overflow-wrap:anywhere; }
-.guide-bar button { min-height:44px; padding:6px 14px; }
 .guide-bar button:disabled { opacity:.45; cursor:default; }
 @media (max-width:540px) { .guide-bar span { flex-basis:100%; } }
 @media print { .guide-bar, .recipe-guide :deep([data-guide]) { display:none; } }
