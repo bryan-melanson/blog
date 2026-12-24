@@ -81,16 +81,16 @@ function printDiagram() { window.print() }
 
 <template>
   <div class="editor">
-    <div class="tools">
+    <div class="recipe-editor-tools">
       <select aria-label="Example recipe" :value="selected" @change="choose">
         <option disabled value="">Opened file</option>
         <option v-for="(_, name) in examples" :key="name">{{ name }}</option>
       </select>
       <input ref="file" hidden type="file" accept=".recipe,.txt" @change="openFile">
-      <button @click="file.click()">Open</button>
-      <button @click="download(source, '.recipe', 'text/plain')">Save .recipe</button>
-      <button :disabled="!preview.image" @click="printDiagram">Print / PDF</button>
-      <button class="export" :disabled="!preview.image" @click="download(svg(preview.graph, __RECIPE_CATALOG__), '.svg', 'image/svg+xml')">Export SVG</button>
+      <button class="primary" @click="file.click()">Open</button>
+      <button class="primary" @click="download(source, '.recipe', 'text/plain')">Save .recipe</button>
+      <button class="primary" :disabled="!preview.image" @click="printDiagram">Print / PDF</button>
+      <button class="primary" :disabled="!preview.image" @click="download(svg(preview.graph, __RECIPE_CATALOG__), '.svg', 'image/svg+xml')">Export SVG</button>
     </div>
     <div class="panels">
       <div class="input">
@@ -129,13 +129,9 @@ function printDiagram() { window.print() }
 
 <style scoped>
 :global(.schematic-page .VPDoc .content-container) { max-width: 1100px !important; }
-.tools { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 16px; }
-button, select { background:var(--vp-c-default-soft); color:var(--vp-c-text-1); padding:6px 14px; border-radius:20px; font-size:14px; font-weight:600; cursor:pointer; }
-select { appearance:auto; margin-right:auto; }
-button:hover, select:hover { background:var(--vp-c-default-3); }
-.export { background:var(--vp-button-brand-bg); color:var(--vp-button-brand-text); }
-.export:hover { background:var(--vp-button-brand-hover-bg); }
-button:disabled { opacity:.5; cursor:default; }
+.recipe-editor-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:24px 0 16px; }
+select { appearance:auto; margin-right:auto; max-width:100%; cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
 .panels { display:grid; grid-template-columns:minmax(0, 1fr); gap:20px; }
 label, .output strong { display:block; margin-bottom:8px; font-weight:600; }
 textarea, .diagram { width:100%; border:1px solid var(--vp-c-divider); border-radius:8px; }
@@ -150,7 +146,7 @@ details { margin-top:16px; }
   textarea { height:280px; }
 }
 @media print {
-  :global(.schematic-page .VPNav), :global(.schematic-page .VPLocalNav), :global(.schematic-page .VPFooter), :global(.schematic-page .VPDocFooter), :global(.schematic-page .vp-doc > div > :not(.editor)), .tools, .input, strong, details { display:none !important; }
+  :global(.schematic-page .VPNav), :global(.schematic-page .VPLocalNav), :global(.schematic-page .VPFooter), :global(.schematic-page .VPDocFooter), :global(.schematic-page .vp-doc > div > :not(.editor)), .recipe-editor-tools, .input, strong, details { display:none !important; }
   .panels { display:block; }
   .diagram :deep(svg) { min-width:0 !important; max-height:90vh; }
 }

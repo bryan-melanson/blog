@@ -184,8 +184,8 @@ img {
   margin-right: auto;/* automatic right margin */
 }
 
-/* Shared cooking controls */
-:is(.guide-bar, .timer-controls) button {
+/* Shared recipe controls */
+:is(.guide-bar, .timer-controls) button, .recipe-editor-tools :is(button, select) {
 	min-height: 32px;
 	padding: 4px 11px;
 	border-radius: 16px;
@@ -196,19 +196,19 @@ img {
 	font-weight: 500;
 	transition: background-color .2s, color .2s;
 }
-:is(.guide-bar, .timer-controls) button.primary {
+:is(.guide-bar, .timer-controls, .recipe-editor-tools) button.primary {
 	background: var(--vp-c-brand-soft);
 	color: var(--vp-c-brand-1);
 	font-weight: 600;
 }
-:is(.guide-bar, .timer-controls) button:hover:enabled {
+:is(.guide-bar, .timer-controls) button:hover:enabled, .recipe-editor-tools :is(button, select):hover:enabled {
 	background: var(--vp-c-default-3);
 	color: var(--vp-c-text-1);
 }
-:is(.guide-bar, .recipe-timers) button:focus-visible {
+:is(.guide-bar, .recipe-timers) button:focus-visible, .recipe-editor-tools :is(button, select):focus-visible {
 	outline: 2px solid var(--vp-c-brand-1);
 	outline-offset: -3px;
 }
 @media (pointer: coarse) {
-	:is(.guide-bar, .timer-controls) button { min-height: 38px; }
+	:is(.guide-bar, .timer-controls) button, .recipe-editor-tools :is(button, select) { min-height: 38px; }
 }
