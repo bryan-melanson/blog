@@ -29,7 +29,7 @@ const file = ref(null)
 const preview = computed(() => {
   try {
     const graph = parse(source.value)
-    return { image: svg(graph, __RECIPE_CATALOG__), title: graph.title,
+    return { graph, image: svg(graph, __RECIPE_CATALOG__, { timers: true }), title: graph.title,
       status: (graph.ingredients.size - graph.choiceOptions.size - graph.uses.size) +
         ' ingredients · ' + graph.steps.length + ' steps' }
   } catch (error) {
@@ -72,7 +72,7 @@ function printDiagram() { window.print() }
       <button @click="file.click()">Open</button>
       <button @click="download(source, '.recipe', 'text/plain')">Save .recipe</button>
       <button :disabled="!preview.image" @click="printDiagram">Print / PDF</button>
-      <button class="export" :disabled="!preview.image" @click="download(preview.image, '.svg', 'image/svg+xml')">Export SVG</button>
+      <button class="export" :disabled="!preview.image" @click="download(svg(preview.graph, __RECIPE_CATALOG__), '.svg', 'image/svg+xml')">Export SVG</button>
     </div>
     <div class="panels">
       <div class="input">

@@ -25,8 +25,9 @@ export default function recipeSchematic(md, recipes) {
         }
       }
       const alt = md.utils.escapeHtml(graph.title || 'Recipe schematic')
-      const diagram = svg(graph, recipes).replace('<svg ', () =>
-        `<svg role="${graph.uses.size ? 'group' : 'img'}" aria-label="${alt}" style="display:block;width:100%;min-width:620px;height:auto" `)
+      const image = svg(graph, recipes, { timers: true })
+      const diagram = image.replace('<svg ', () =>
+        `<svg role="${graph.uses.size || image.includes('data-recipe-ms=') ? 'group' : 'img'}" aria-label="${alt}" style="display:block;width:100%;min-width:620px;height:auto" `)
       return `<div class="recipe-schematic" v-pre style="overflow-x:auto">${diagram}</div>\n`
     } catch (error) {
       const line = token.map ? ' at line ' + (token.map[0] + 1) : ''
