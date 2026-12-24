@@ -437,6 +437,11 @@ function svg(g, recipes = {}) {
     const a = rows.length
     const depth = 1 + Math.max(...first.inputs.map(visit))
     const b = rows.length
+    // Children are visited first. Only direct ingredients still need a right edge.
+    for (let i = a; i < b; i++) {
+      const row = rows[i]
+      if (!row.instruction && row.endDepth == null) row.endDepth = depth
+    }
     const lines = first.action.split('_')
     if (step.parallel) lines.push('parallel ' + step.parallel)
     for (const arg of first.params
@@ -616,11 +621,12 @@ function svg(g, recipes = {}) {
       path += `M26 ${y[i + 1]}H${edge}V${y[i]}`
       return
     }
-    path += `M${x[1]} ${y[i]}V${y[i + 1]}`
+    const edge = x[row.endDepth] ?? right
+    path += `M${edge} ${y[i]}V${y[i + 1]}`
     if (row.href) labels += linkStart(row.href)
-    boxText(row.lines, 26, x[1], y[i], y[i + 1], true)
+    boxText(row.lines, 26, edge, y[i], y[i + 1], true)
     if (row.href) labels += '</a>'
-    path += 'M26 ' + y[i + 1] + 'H' + x[1]
+    path += 'M26 ' + y[i + 1] + 'H' + edge
   })
   let number = 0
   finishRows.forEach((row, i) => {

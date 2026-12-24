@@ -124,3 +124,18 @@ for (const diagram of [choc, narrow, svg(parse(read('CinnamonRolls')))]) {
 }
 assert.match(choc, /<text x="526" [^>]*>until brown</)
 assert.match(bread, /<text x="526" [^>]*>until foaming</)
+
+// The yeast skips "stir" and meets "sprinkle on top" directly.
+assert.match(bread, /M514 355V402M26 402H514/)
+assert.match(bread, /M589 402V449M26 449H589/)
+assert.doesNotMatch(bread, /M514 402V449/)
+assert.match(bread, /M514 449V543/) // Rest details stay on the original divider.
+
+// Later additions can skip multiple action columns.
+const additions = svg(parse(`1 cup water + 2 tsp sugar -> stir
++ 16g yeast -> sprinkle
++ 1 cup flour -> mix`))
+const grid = additions.match(/<path d="([^"]+)/)[1]
+const edges = [...grid.matchAll(/M(\d+) \d+V\d+M26 \d+H\1/g)].map(m => Number(m[1]))
+assert.equal(edges[0], edges[1])
+assert.ok(edges[1] < edges[2] && edges[2] < edges[3])
