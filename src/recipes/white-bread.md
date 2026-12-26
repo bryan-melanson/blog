@@ -24,7 +24,7 @@ steps {
     -> rest(10 minutes, until foaming) -> yeast_mix
     
     flour + salt -> mix
-    + yeast_mix + butter -> mix
+    + yeast_mix -> mix
     -> knead_until_soft
     
     -> cover_with_damp_towel_and_rise(warm place, 1..2 hours, until doubled)
