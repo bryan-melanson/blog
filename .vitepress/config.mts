@@ -181,6 +181,7 @@ const recipes = {
 				{ text: "Choc Tops", link: "/recipes/choc-tops" },
                 { text: "Cinnamon Rolls", link: "/recipes/cinnamon-rolls" },
 				{ text: "Molasses Raisin Bread", link: "/recipes/molasses-raisin-bread" },
+				{ text: "White Bread", link: "/recipes/white-bread" },
 			],
 		},
 	],
