@@ -32,6 +32,6 @@ steps {
     -> place_in_greased_loaf_pans
     -> cover_and_proof(warm place, 0.5..1 hour, until doubled)
     -> bake (375° F, 30min)
-    -> remve_and_cool_on_wire_rack
+    -> remove_and_cool_on_wire_rack
 }
 ```
