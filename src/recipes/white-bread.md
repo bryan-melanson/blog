@@ -24,14 +24,14 @@ steps {
     -> rest(10 minutes, until foaming) -> yeast_mix
     
     flour + salt -> mix
-    + yeast_mix -> mix
+    + yeast_mix + butter -> mix
     -> knead_until_soft
     
     -> cover_with_damp_towel_and_rise(warm place, 1..2 hours, until doubled)
     -> punch_down_and_divide_into_2_equal_loaves
     -> place_in_greased_loaf_pans
     -> cover_and_proof(warm place, 0.5..1 hour, until doubled)
-    -> bake (375° F, 30min)
+    -> bake(375° F, 30min)
     -> remove_and_cool_on_wire_rack
 }
 ```
