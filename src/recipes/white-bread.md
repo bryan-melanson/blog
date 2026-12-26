@@ -6,7 +6,7 @@ Updated: 2026-12-26
 
 ```recipe
 recipe "White Bread"
-note "Prep: 15 min | Rise 1-2 hr | Proof 0.5-1 hr | Bake 30 min"
+note "Prep: 15 min | Rise 1 hr | Proof 30 min | Bake 30 min"
 note "Makes 2 loaves"
 
 ingredients {
@@ -27,10 +27,10 @@ steps {
     + yeast_mix + butter -> mix
     -> knead_until_soft
     
-    -> cover_with_damp_towel_and_rise(warm place, 1..2 hours, until doubled)
+    -> cover_with_damp_towel_and_rise(warm place, 1 hour, until doubled)
     -> punch_down_and_divide_into_2_equal_loaves
     -> place_in_greased_loaf_pans
-    -> cover_and_proof(warm place, 0.5..1 hour, until doubled)
+    -> cover_and_proof(warm place, 30min, until doubled)
     -> bake(375° F, 30min)
     -> remove_and_cool_on_wire_rack
 }
