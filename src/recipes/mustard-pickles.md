@@ -17,7 +17,8 @@ use "Brine" -> brine
 
 steps {
     tomatoes + zucchini + salt -> mix
-    -> rest_12_hours_and_drain -> veg_mix
+    -> rest(12 hours)
+    -> drain -> veg_mix
     + brine -> pour_over
 }
 ```
@@ -38,6 +39,6 @@ ingredients {
 
 steps {
     vinegar + sugar + mustard + celery + turmeric + onions -> mix
-    -> boil (5 minutes)
+    -> boil(5 minutes)
 }
 ```

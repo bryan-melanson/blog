@@ -72,7 +72,7 @@ function parse(source) {
       if (/^\d.*\s+\S/.test(x)) return add('@' + n + '_' + i, x)
       fail(x ? 'Unknown input ' + x : 'Missing input')
     })
-    const action = parts[1].match(/^([a-zA-Z_]\w*)(?:\(([^()]*)\))?$/)
+    const action = parts[1].match(/^([a-zA-Z_]\w*)(?:\s*\(([^()]*)\))?$/)
     if (!action) fail('Expected action or action(parameters)')
     const result = parts[2] ?? '$' + n
     const split = result.startsWith('[') && result.endsWith(']')
