@@ -91,9 +91,20 @@ async function show(id) {
 
 <style scoped>
 .guide-bar {
-  top:calc(var(--vp-nav-height, 64px) + 48px); z-index:4;
+  /* On mobile only the 48px Menu row stays pinned. */
+  top:calc(var(--vp-layout-top-height, 0px) + 48px); z-index:4;
   display:flex; flex-wrap:wrap; align-items:center; gap:6px;
   background:var(--vp-c-bg); padding:6px 0; font-size:14px;
+}
+/* VitePress fixes the main header at 960px and hides the local
+   navigation at 1280px or when there are no outline headings. */
+@media (min-width:960px) {
+  .guide-bar { top:calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height, 64px)); }
+}
+@media (min-width:960px) and (max-width:1279.98px) {
+  html:has(.VPLocalNav:not(.empty)) .guide-bar {
+    top:calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height, 64px) + 48px);
+  }
 }
 .guide-bar.active { position:sticky; border-bottom:1px solid var(--vp-c-divider); }
 .guide-bar span { flex:1 1 160px; font-weight:600; overflow-wrap:anywhere; }
