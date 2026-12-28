@@ -6,8 +6,6 @@ Updated: 2026-12-28
 
 ```recipe
 recipe "Mustard Pickles"
-note "Prep: 15 min | Rise 1 hr | Proof 30 min | Bake 30 min"
-note "Makes 2 loaves"
 
 ingredients {
  tomatoes "4 cups tomatoes (sliced)"
@@ -23,9 +21,10 @@ ingredients {
 
 steps {
     tomatoes + zucchini + salt -> mix
-    -> leave for 12 hours and drain -> veg_mix
-    vinegar + sugar + mustard + celery + turmeric + onions -> boil (5 mins)
-    + veg_mix -> pour_over
+    -> rest(12 hours)
+    -> drain -> veg_mix
+    vinegar + sugar + mustard + celery + turmeric + onions -> boil(5 min) -> brine
+    veg_mix + brine -> pour_brine_over_vegetables
 }
 ```
 

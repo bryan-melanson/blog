@@ -353,7 +353,7 @@ ld file1.o -o test_program
 
 The compiler can also be used to invoke the `ld` linker:
 
-``` **make**
+```sh
 cc file1.o -o test_program
 ```
 
