@@ -38,6 +38,6 @@ ingredients {
 
 steps {
     vinegar + sugar + mustard + celery + turmeric + onions -> mix
-    -> boil (5 minutes)
+    -> boil(5 minutes)
 }
 ```
