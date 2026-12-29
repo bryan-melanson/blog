@@ -2,13 +2,7 @@
 Updated: 2026-12-23
 ---
 
-# Cinnamon Rolls
-
-## Components
-
-- [Cinnamon Rolls](#cinnamon-rolls)
-- [Cinnamon Filling](#cinnamon-filling)
-- [Cream Cheese Icing](#cream-cheese-icing)
+## Cinnamon Rolls
 
 ```recipe
 recipe "Cinnamon Rolls"

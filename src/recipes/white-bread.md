@@ -2,7 +2,7 @@
 Updated: 2026-12-26
 ---
 
-# White Bread
+## White Bread
 
 ```recipe
 recipe "White Bread"

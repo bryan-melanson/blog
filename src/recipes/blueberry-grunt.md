@@ -24,7 +24,7 @@ steps {
 }
 ```
 
-## Bluebery Grunt
+## Blueberry Grunt
 
 ```recipe
 recipe "Blueberry Grunt"

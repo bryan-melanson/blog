@@ -2,7 +2,7 @@
 Updated: 2026-12-21
 ---
 
-# Molasses Raisin Bread
+## Molasses Raisin Bread
 
 ```recipe
 recipe "Molasses Raisin Bread"

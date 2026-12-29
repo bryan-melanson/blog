@@ -2,7 +2,7 @@
 Updated: 2026-12-21
 ---
 
-# Choc Tops
+## Choc Tops
 
 ```recipe
 recipe "Choc Tops"
