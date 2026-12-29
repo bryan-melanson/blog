@@ -44,7 +44,7 @@ steps {
     -> heat_until_blueberries_soften
     -> bring_to_a_boil
     -> simmer_gently(5 minutes)
-    + dough -> drop_dumplings_onto_hot_berries
+    + dough -> scoop_dumplings_onto_hot_berries
     -> cover_tightly
     -> cook(15 minutes until doubled)
 }
