@@ -23,7 +23,7 @@ steps {
     -> simmer_gently(5 minutes)
     + dough -> scoop_dumplings_onto_hot_berries
     -> cover_tightly
-    -> cook(15 minutes until doubled)
+    -> cook(15 minutes, until doubled)
 }
 ```
 
