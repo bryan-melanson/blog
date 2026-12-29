@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Dumpling Dough
 
 ```recipe
-recipe "Dumping Dough"
+recipe "Dumpling Dough"
 note "Makes 10 dumplings"
 
 ingredients {
@@ -37,7 +37,7 @@ ingredients {
   optional ice_cream "Scooped ice cream"
 }
 
-use "Grunt Dough" -> dough
+use "Dumpling Dough" -> dough
 
 steps {
     blueberries + water + sugar -> mix
