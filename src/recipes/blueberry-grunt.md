@@ -31,7 +31,7 @@ recipe "Blueberry Grunt"
 note "Makes 5 to 6 servings"
 
 ingredients {
-  blueberry "4 cups blueberries"
+  blueberries "4 cups blueberries"
   water "1/2 cup water"
   sugar "1/2 cup sugar"
   optional ice_cream "scooped ice cream"
