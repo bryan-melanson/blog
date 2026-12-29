@@ -183,6 +183,7 @@ const recipes = {
                 { text: "Cinnamon Rolls", link: "/recipes/cinnamon-rolls" },
 				{ text: "Molasses Raisin Bread", link: "/recipes/molasses-raisin-bread" },
 				{ text: "Mustard Pickles", link: "/recipes/mustard-pickles" },
+				{ text: "Raisin Tea Buns", link: "/recipes/raisin-tea-buns" },
 				{ text: "White Bread", link: "/recipes/white-bread" },
 			],
 		},
