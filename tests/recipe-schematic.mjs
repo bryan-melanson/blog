@@ -235,3 +235,13 @@ for (const source of [read('MolassesRaisinBread'), breadArticle.split('```recipe
   assert.equal(block(1)[0][4], block(5)[0][4])
   assert.ok(Number(block(5)[0][3]) > Number(block(3).at(-1)[3]))
 }
+
+const boil = interactive('2 cups vinegar -> boil(5 minutes)')
+assert.equal(interactive('2 cups vinegar -> boil (5 minutes)'), boil)
+assert.equal(interactive('2 cups vinegar -> boil   (5 minutes)'), boil)
+assert.match(boil, /data-recipe-ms="300000"/)
+assert.throws(() => parse('2 cups vinegar -> boil (5 minutes'), /Expected action/)
+const picklesPage = page.render(readFileSync(new URL('../src/recipes/mustard-pickles.md', import.meta.url), 'utf8'), {})
+assert.match(picklesPage, /href="#brine"/)
+assert.match(picklesPage, /data-recipe-ms="43200000"/)
+assert.match(picklesPage, /data-recipe-ms="300000"/)

@@ -200,6 +200,7 @@ export default withMermaid(
 		vite: { define: { __RECIPE_CATALOG__: JSON.stringify(recipeTitles) } },
 
 		markdown: {
+			languageAlias: { assembly: "asm" },
 			toc: { level: [1, 2, 3] },
 			config: (md) => {
 				md.use(mathjax3);
