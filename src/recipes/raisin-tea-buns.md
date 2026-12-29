@@ -24,7 +24,7 @@ steps {
     flour + baking_powder + sugar + salt + margarine -> mix -> flour_mixture
     egg + milk + raisins -> mix
     + flour_mixture -> stir_in_slowly
-    -> pat_out_on_and_cut
+    -> pat_out_and_cut
     -> bake(15..20 minutes at 400°F)
     -> rub_margarine_over_top_before_removing
 }
