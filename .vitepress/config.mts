@@ -178,7 +178,7 @@ const recipes = {
 		{
 			text: "Recipes",
 			items: [
-				{ text: "Bluberry Grunt", link: "/recipes/blueberry-grunt" },
+				{ text: "Blueberry Grunt", link: "/recipes/blueberry-grunt" },
 				{ text: "Choc Tops", link: "/recipes/choc-tops" },
                 { text: "Cinnamon Rolls", link: "/recipes/cinnamon-rolls" },
 				{ text: "Molasses Raisin Bread", link: "/recipes/molasses-raisin-bread" },
