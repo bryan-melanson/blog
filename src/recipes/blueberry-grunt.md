@@ -34,7 +34,7 @@ ingredients {
   blueberries "4 cups blueberries"
   water "1/2 cup water"
   sugar "1/2 cup sugar"
-  optional ice_cream "scooped ice cream"
+  optional ice_cream "Scooped ice cream"
 }
 
 use "Grunt Dough" -> dough
@@ -47,7 +47,6 @@ steps {
     + dough -> drop_dumplings_onto_hot_berries
     -> cover_tightly
     -> cook(15 minutes until doubled)
-    -> serve(optionally topped with ice cream)
 }
 ```
 
