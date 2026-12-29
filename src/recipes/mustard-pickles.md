@@ -2,7 +2,7 @@
 Updated: 2026-12-28
 ---
 
-## Mustard Pickles
+# Mustard Pickles
 
 ```recipe
 recipe "Mustard Pickles"

@@ -2,7 +2,7 @@
 Updated: 2026-12-23
 ---
 
-## Cinnamon Rolls
+# Cinnamon Rolls
 
 ```recipe
 recipe "Cinnamon Rolls"
