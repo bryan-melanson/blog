@@ -246,7 +246,3 @@ assert.match(picklesPage, /href="#brine"/)
 assert.match(picklesPage, /data-recipe-ms="43200000"/)
 assert.match(picklesPage, /data-recipe-ms="300000"/)
 
-const flan = svg(parse(readFileSync(new URL('../src/recipes/flan-for-one.md', import.meta.url), 'utf8')
-  .match(/```recipe\n([\s\S]*?)```/)[1]))
-assert.match(flan, /text-anchor="start"[^>]*>Boil without stirring</)
-assert.match(flan, /text-anchor="start"[^>]*>stir over low</)

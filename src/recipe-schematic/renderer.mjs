@@ -726,7 +726,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
       boxText(labels, x[d + 1], right, y[a], y[b], true)
       path += 'M26 ' + y[b] + 'H' + right
     }
-    boxText(lines, x[d], x[d + 1], y[a], y[b], true, action)
+    boxText(lines, x[d], x[d + 1], y[a], y[b], false, action)
     path +=
       'M' +
       x[1] +
