@@ -23,7 +23,7 @@ ingredients {
 steps {
   caramel_sugar + water -> stir_over_low_heat(until sugar dissolves)
   -> boil_without_stirring(medium-high, 7..9 min, swirling pan) -> caramel
-  -> pour_immediately_into_10_oz_ramekin_and_tilt_to_coat
+  -> pour_immediately_into_10_oz_ramekin_and_coat
 
   milk + custard_sugar -> warm(until sugar dissolves) -> warm_milk
   egg -> whisk
