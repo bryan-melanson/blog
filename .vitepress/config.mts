@@ -181,6 +181,7 @@ const recipes = {
 				{ text: "Blueberry Grunt", link: "/recipes/blueberry-grunt" },
 				{ text: "Choc Tops", link: "/recipes/choc-tops" },
                 { text: "Cinnamon Rolls", link: "/recipes/cinnamon-rolls" },
+				{ text: "Flan for One", link: "/recipes/flan-for-one" },
 				{ text: "Molasses Raisin Bread", link: "/recipes/molasses-raisin-bread" },
 				{ text: "Mustard Pickles", link: "/recipes/mustard-pickles" },
 				{ text: "Raisin Tea Buns", link: "/recipes/raisin-tea-buns" },
