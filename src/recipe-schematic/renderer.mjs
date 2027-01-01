@@ -671,7 +671,7 @@ function svg(g, recipes = {}, { timers = false, minWidth = 0 } = {}) {
     labels += '<g fill="#376848" font-weight="bold">'
     boxText([String(number)], 26, numberEnd, t, b)
     labels += '</g>'
-    boxText(lines, numberEnd, end, t, b, true)
+    boxText(lines, numberEnd, end, t, b)
     if (end === right) return
     path += `M${divider} ${t}V${b}`
     labels += '<g font-weight="bold">'
