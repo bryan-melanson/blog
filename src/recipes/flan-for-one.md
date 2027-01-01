@@ -25,7 +25,7 @@ steps {
   -> boil_without_stirring(medium-high, 7..9 min, swirling pan) -> caramel
   -> pour_immediately_into_10_oz_ramekin_and_tilt_to_coat
 
-  milk + custard_sugar -> warm_over_medium_low(about 2 min, until sugar dissolves) -> warm_milk
+  milk + custard_sugar -> warm(until sugar dissolves) -> warm_milk
   egg -> whisk
   + warm_milk -> slowly_whisk_in
   + vanilla + salt -> whisk -> custard
