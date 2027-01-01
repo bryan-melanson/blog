@@ -7,7 +7,7 @@ Updated: 2027-01-01
 ```recipe
 recipe "Flan for One"
 note "Makes 1 serving | Prep: 10 min | Cook: 1 hr | Chill: 12 hr"
-note "About 345 calories per serving""
+note "About 345 calories per serving"
 prep "Heat oven to 350°F"
 
 ingredients {
